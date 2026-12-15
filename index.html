@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WoW Forever Rogue BiS — Tier 1, Pre-Raid &amp; Budget | Gnome Rogue</title>
+  <meta name="description" content="Interactive WoW Forever (patch 1.60.1) Rogue BiS ledger for Gnome Alliance rogues: Tier 1 raid BiS, pre-raid BiS, no-gold and budget lists, every source, Grimstitch set planner, raid loot, DPS data, hit caps and enchants.">
+  <meta name="theme-color" content="#08090d">
+  <meta property="og:title" content="WoW Forever Rogue BiS — Tier 1, Pre-Raid &amp; Budget">
+  <meta property="og:description" content="Every slot, every source, every DPS trade-off — cross-checked across MythicSim, ConquestCapped and Teddys.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;750&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#gear">Skip to gear explorer</a>
+  <div class="bg-fx" aria-hidden="true"></div>
+
+  <!-- icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-mark" viewBox="0 0 24 24"><path d="M12 2 4 12l8 10 8-10L12 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6.5 8.2 12l3.8 5.5 3.8-5.5L12 6.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.2v.2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+      <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
+      <symbol id="i-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></symbol>
+      <symbol id="i-dagger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 8.5 5.5v8.5l3.5 3 3.5-3V5.5L12 2Z"/><path d="M8.5 14h7"/><path d="M12 17v5"/><path d="M10 22h4"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-skull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a8.5 8.5 0 0 0-5.5 15v3h3v-2h2v2h2v-2h2v2h3v-3A8.5 8.5 0 0 0 12 2.5Z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/><path d="m12 14 1 2.2h-2L12 14Z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.5"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.85"/><path d="M16 4a3.5 3.5 0 0 1 0 6.9"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.2c-.5-1-1.6-1.5-3-1.5-1.8 0-3 1-3 2.3 0 3 6 1.5 6 4.3 0 1.3-1.2 2.3-3 2.3-1.4 0-2.5-.5-3-1.5"/></symbol>
+      <symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2V4Z"/><path d="M6 4a2 2 0 0 0-2 2v1h2"/><path d="M9 9h6M9 13h6M9 17h4"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.1 7.6 7.5 9.5 4.4-1.9 7.5-5 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.8 7-6.8 0-3-1.8-5.2-3.6-7.2C13.8 6.2 13 4.4 13 2c-3 1.8-5 5-5 8-1-.5-1.7-1.4-2-2.5C4.8 9.2 5 11.5 5 15.2 5 19.2 8 22 12 22Z"/><path d="M12 22c-1.8 0-3-1.3-3-3.2 0-1.6 1.2-2.6 2.2-3.8.8.9 1.4 1.2 2 1 0-1-.2-1.6-.7-2.3 1.6 1 2.5 2.7 2.5 4.8 0 2-1.2 3.5-3 3.5Z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-in">
+      <a href="#top" class="brand" aria-label="Shadowledger home">
+        <span class="brand-mark"><svg><use href="#i-mark"/></svg></span>
+        <span class="brand-text">Shadow<em>ledger</em><small>WoW Forever · Rogue BiS</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Page sections">
+        <a href="#gear" data-nav="gear">Gear explorer</a>
+        <a href="#tier-set" data-nav="tier-set">Grimstitch</a>
+        <a href="#raids" data-nav="raids">Raids</a>
+        <a href="#dps" data-nav="dps">DPS &amp; stats</a>
+        <a href="#extras" data-nav="extras">Enchants</a>
+        <a href="#sources" data-nav="sources">Sources &amp; FAQ</a>
+      </nav>
+      <button class="progress-pill" id="top-progress" type="button" data-action="scroll-gear" title="Jump to the gear checklist">
+        <span class="dot"></span><span id="top-progress-text">Checklist</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============================== HERO ============================== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="badges">
+            <span class="badge"><i></i>Patch 1.60.1</span>
+            <span class="badge">Gnome Rogue · Alliance</span>
+            <span class="badge live"><i></i>Tier 1 live since 9 Dec</span>
+            <span class="badge">Updated 15 Dec 2026</span>
+          </div>
+          <h1 id="hero-title">The Rogue BiS ledger for <em>WoW Forever</em>.</h1>
+          <p class="lede">One compiled BiS list per spec and goal — every slot with where it drops, its drop rate and its alternatives, merged from <strong>MythicSim</strong>, <strong>ConquestCapped</strong> and <strong>Teddys</strong>. Pick a spec, pick Tier 1, pre-raid or budget, and swap weapon combinations. Built for your Gnome Rogue on Alliance; Horde-only options stay out of your way.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#gear">Open the gear explorer <svg width="15" height="15"><use href="#i-arrow"/></svg></a>
+            <button class="btn btn-ghost" type="button" data-action="open-goal" data-spec="combat" data-goal="budget">See the budget path <svg width="15" height="15"><use href="#i-coin"/></svg></button>
+          </div>
+          <div class="trust-row">
+            <span><svg><use href="#i-shield"/></svg><b>3 sources</b> cross-checked</span>
+            <span><svg><use href="#i-bag"/></svg><b>3 specs</b> · Tier 1, pre-raid &amp; budget</span>
+            <span><svg><use href="#i-eye"/></svg><b>196 item tooltips</b> built in</span>
+            <span><svg><use href="#i-check"/></svg><b>Checklists</b> saved in your browser</span>
+          </div>
+        </div>
+        <div class="hero-panel" id="hero-panel" aria-label="Tier 1 DPS snapshot"></div>
+      </div>
+    </section>
+
+    <!-- ============================== GEAR ============================== -->
+    <section class="section" id="gear" aria-labelledby="gear-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Compiled BiS lists</div>
+          <h2 id="gear-title">Pick your spec. Pick your goal. Swap your weapons.</h2>
+          <p class="lede">Each list is compiled from every guide we track: the base is the sim best-in-slot, alternatives carry the other guides’ picks and the sim’s per-item % deltas. Hover any item for its live 1.60.1 tooltip, tick pieces off as you collect them, and expand any row for alternatives.</p>
+        </div>
+        <div class="explorer" id="explorer"></div>
+        <p class="note" style="margin-top:14px">All lists assume level 60, Alliance, patch 1.60.1. Hover any item for its Wowhead Forever tooltip. DPS numbers come from different sim profiles and reference races — compare them inside a source, not across sources. <a href="#dps">How to read the numbers</a>.</p>
+      </div>
+    </section>
+
+    <!-- ============================== TIER SET ============================== -->
+    <section class="section" id="tier-set" aria-labelledby="tier-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Tier 1 · Grimstitch Armor</div>
+          <h2 id="tier-title">One set. Four bonuses. A crafting limit to plan around.</h2>
+          <p class="lede">Grimstitch is the Rogue Tier 1 set for all three specs. Four slots drop as Sentinel tokens, four slots also exist as BoE Leatherworking crafts — and the crafted versions share the Artisan’s Tier unique-equip limit. Use the planner to see what you can actually wear.</p>
+        </div>
+        <div id="tier-set-content"></div>
+      </div>
+    </section>
+
+    <!-- ============================== RAIDS ============================== -->
+    <section class="section" id="raids" aria-labelledby="raids-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Current raids · Phase 1</div>
+          <h2 id="raids-title">Three raids. Twelve days old. No Molten Core yet.</h2>
+          <p class="lede">Barrow Deeps, Hyjal Summit and Onyxia’s Lair all opened on 9 December 2026. Here is how each one works, who drops what a rogue wants, and the house rules for Tier 1.</p>
+        </div>
+        <div id="raids-content"></div>
+      </div>
+    </section>
+
+    <!-- ============================== DPS ============================== -->
+    <section class="section" id="dps" aria-labelledby="dps-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">DPS data &amp; stats</div>
+          <h2 id="dps-title">What the numbers say — and what they don’t.</h2>
+          <p class="lede">MythicSim posted fresh Rogue sims on 14–15 December (provisional, 10,000 iterations). ConquestCapped publishes a hit-capped Combat build without a DPS number. Teddys sims his budget set on his own profile. Keep each number inside its own source.</p>
+        </div>
+        <div id="dps-content"></div>
+
+        <div class="subhead" id="stats">
+          <div>
+            <h3>Stats, caps &amp; hit math</h3>
+            <p>What to stack, where the caps sit, and how each combat list actually reaches them.</p>
+          </div>
+        </div>
+        <div id="stats-content"></div>
+      </div>
+    </section>
+
+    <!-- ============================== EXTRAS ============================== -->
+    <section class="section" id="extras" aria-labelledby="extras-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Enchants &amp; consumables</div>
+          <h2 id="extras-title">The last 5% that is not in the loot table.</h2>
+          <p class="lede">Enchant names are exactly what MythicSim’s BiS pages list for the simulated builds; consumables are what the sims and guides assume for a raid night.</p>
+        </div>
+        <div id="extras-content"></div>
+      </div>
+    </section>
+
+    <!-- ============================== SOURCES ============================== -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Receipts</div>
+          <h2 id="sources-title">Sources, changelog &amp; FAQ.</h2>
+          <p class="lede">Everything on this page was checked against public guides, simulators and live game data on 15 December 2026. WoW Forever is young and hotfixes move fast — if a token boss opens or a sim changes, this page goes stale in days, not months.</p>
+        </div>
+        <div id="sources-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div class="foot-brand"><span class="brand-mark"><svg><use href="#i-mark"/></svg></span> Shadowledger · WoW Forever Rogue BiS</div>
+      <div>Unofficial fan-made guide · not affiliated with Blizzard Entertainment · built offline, no game files touched.</div>
+      <div><a href="#top">Back to top ↑</a></div>
+    </div>
+  </footer>
+
+  <button id="to-top" type="button" aria-label="Back to top" data-action="to-top"><svg width="17" height="17"><use href="#i-up"/></svg></button>
+  <div id="tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
