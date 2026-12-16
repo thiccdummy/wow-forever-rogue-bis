@@ -1020,3 +1020,7 @@ footer { border-top: 1px solid var(--line); padding: 30px 0 40px; margin-top: 20
   .loot-item .lt-right { grid-column: 2; align-items: flex-start; }
   .loot-item .lt-boss { margin-top: 0; }
 }
+
+/* Subtlety budget additions: let the 5-combo row wrap on narrower screens */
+.combo-bar .seg { flex-wrap: wrap; max-width: 100%; }
+.seg.goal-seg { flex-wrap: wrap; }

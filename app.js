@@ -44,7 +44,8 @@
   var SPEC_ORDER = ['combat', 'assassination', 'subtlety'];
   var SPEC_RGB = { combat: '240,182,74', assassination: '224,98,93', subtlety: '181,140,242' };
   var SPEC_ICON = { combat: 'swords', assassination: 'dagger', subtlety: 'eye' };
-  var SPEC_GOALS = { combat: ['t1', 'pre', 'budget'], assassination: ['t1', 'pre'], subtlety: ['t1', 'pre'] };
+  var SPEC_GOALS = {};
+  SPEC_ORDER.forEach(function (k) { SPEC_GOALS[k] = Object.keys(C[k].goals); });
   var GOAL_BTN = { t1: 'Tier 1 Raid', pre: 'Pre-Raid', budget: 'Budget' };
   var CAT_META = {
     raid: { label: 'Raid', cls: 'raid' }, tier: { label: 'Token', cls: 'tier' }, token: { label: 'Token', cls: 'token' },
@@ -348,14 +349,13 @@
     }
     if (goal.key === 't1') sub = (bs && bs.vsPre ? bs.vsPre + ' vs pre-raid (' + fmt(bs.preDps) + ')' : 'Tier 1 BiS');
     else if (goal.key === 'pre') sub = 'MythicSim · with trinkets';
-    else sub = 'Teddys’ own sim profile';
+    else sub = goal.dpsSub || 'Teddys’ own sim profile';
     return { val: fmt(goal.dps), sub: sub };
   }
   function raceSub(goal) {
     var race = goal.race || '—';
     if (/gnome/i.test(race)) return 'simmed on a Gnome — matches you';
     if (/^any$/i.test(race)) return goal.key === 'budget' ? 'budget list · any race' : 'race-agnostic list';
-    if (goal.key === 'budget') return 'budget list · any race';
     return 'simmed as ' + race + ' — see caveats';
   }
   function tallyHidden(goal) {
@@ -409,7 +409,7 @@
         '</div>' +
         '<h3>' + esc(goal.title) + '</h3>' +
         '<p class="sh-summary">' + esc(goal.summary) + '</p>' +
-      '</div><span class="chip chip-mut">' + (goal.key === 'budget' ? 'Teddys · 15 Dec 2026' : 'MythicSim · simmed 15 Dec 2026 · provisional') + '</span></div>' +
+      '</div><span class="chip chip-mut">' + esc(goal.sourceLabel || (goal.key === 'budget' ? 'Teddys · 15 Dec 2026' : 'MythicSim · simmed 15 Dec 2026 · provisional')) + '</span></div>' +
       tiles +
       '<div class="variant-bar combo-bar"><b>Weapon combo</b><div class="seg">' + comboSeg + '</div><span class="combo-note">' + esc(comboNote) + '</span></div>' +
       '<div class="hit-note">' + svg('info') + '<span><b>Hit (' + goal.hit.total + '%):</b> ' + esc(goal.hit.note) + '</span></div>' +
@@ -507,7 +507,10 @@
       var inner;
       if (visAlts.length) {
         var hiddenVisible = hiddenAlts && state.horde;
-        inner = '<div class="alts-head"><b>Alternatives for ' + esc(slot.slot) + '</b><span>% deltas are MythicSim one-item swaps (negative = DPS lost vs the BiS piece; a swap can break a set bonus). Blue tags show which other guide also picks that item.</span></div>' +
+        var explain = (goal.key === 'budget' && state.spec === 'subtlety')
+          ? 'Deltas are our 10,000-iteration one-item sims on the budget base (MythicSim engine f12f3f6): positive = DPS gained over this budget list. Blue tags say what kind of swap it is.'
+          : '% deltas are MythicSim one-item swaps (negative = DPS lost vs the BiS piece; a swap can break a set bonus). Blue tags show which other guide also picks that item.';
+        inner = '<div class="alts-head"><b>Alternatives for ' + esc(slot.slot) + '</b><span>' + explain + '</span></div>' +
           '<div class="alt-list">' + visAlts.map(function (a, i) { return altRowHTML(a, i); }).join('') + '</div>' +
           (hiddenVisible ? '<p class="note" style="margin-top:8px">' + hiddenAlts + ' Horde-only option' + (hiddenAlts === 1 ? ' is' : 's are') + ' now visible — irrelevant for your Alliance rogue.</p>' : '');
       } else {
@@ -562,7 +565,7 @@
 
     var goalBar = '<div class="goal-bar"><b>Goal</b><div class="seg goal-seg">' + SPEC_GOALS[state.spec].map(function (g) {
       var gg = C[state.spec].goals[g];
-      var sub = g === 'budget' ? '851 DPS · low gold' : (g === 't1' ? 'Raid BiS' : 'Before raids');
+      var sub = g === 'budget' ? fmt(gg.dps) + ' DPS · low gold' : (g === 't1' ? 'Raid BiS' : 'Before raids');
       return '<button type="button" data-action="goal" data-goal="' + g + '"' + (state.goal === g ? ' class="active"' : '') + '>' + esc(GOAL_BTN[g]) + '<i>' + esc(sub) + '</i></button>';
     }).join('') + '</div><span class="goal-note">' + esc(goal.key === 'budget' ? 'Teddys’ low-effort list — no Darkmantle, no AV Exalted, no Felstriker.' : (state.goal === 't1' ? 'What to wear once Hyjal, Barrow Deeps and Onyxia are on farm.' : 'The best you can wear before setting foot in a raid.')) + '</span></div>';
 
@@ -1058,11 +1061,12 @@
   /* ------------------------------------------------------------------ sources, changelog, FAQ */
   var FAQ = [
     ['Is this page for my character?', 'Yes — it is written for a level 60 <b>Gnome Rogue on Alliance</b> in WoW Forever patch 1.60.1. All three specs are covered. Horde-only alternatives (for example the Revantusk trinket or Defilers cloak) are hidden by default; flip “Show Horde-only alternatives” in the gear explorer to see them. Alliance-only items are tagged and shown.'],
-    ['Which list should I actually follow?', '<b>Fresh 60 with little gold:</b> start with Teddys’ <a href="#gear" data-action="open-goal" data-spec="combat" data-goal="budget">Budget Pre-Raid</a> list, then step into MythicSim’s Combat Tier 1 list as raid pieces drop. <b>Pure sim ceiling and willing to farm rare drops:</b> MythicSim Combat. <b>Hit-capped, more realistic raid set:</b> ConquestCapped’s Combat Raid BiS (16.8% total hit). Assassination and Subtlety currently only have MythicSim lists — and Subtlety is simmed on a Skyborne, not a Gnome.'],
+    ['Which list should I actually follow?', '<b>Fresh 60 with little gold:</b> start with the <a href="#gear" data-action="open-goal" data-spec="combat" data-goal="budget">Combat Budget Pre-Raid</a> list (Teddys) or the <a href="#gear" data-action="open-goal" data-spec="subtlety" data-goal="budget">Subtlety Budget Pre-Raid</a> list (Teddys’ budget strategy with daggers, simmed by us), then step into the Tier 1 list as raid pieces drop. <b>Pure sim ceiling and willing to farm rare drops:</b> the MythicSim Tier 1 / pre-raid lists. <b>Hit-capped, more realistic Combat raid set:</b> the ConquestCapped swaps in Combat Tier 1’s alternatives (16.8% total hit). Assassination only has MythicSim lists so far; Subtlety has MythicSim’s Tier 1 and pre-raid lists (simmed on a Skyborne, not a Gnome) plus the budget list.'],
     ['Why do MythicSim, ConquestCapped and Teddys disagree?', 'They answer different questions. <b>MythicSim</b> simulates raw single-target DPS and lets rare raid drops win. <b>ConquestCapped</b> builds around the hit cap and avoids Onyxia/farming where it can, publishing no DPS number. <b>Teddys</b> minimises gold, time and RNG — guaranteed badge gear, solo-farmable drops, no Darkmantle, no AV Exalted. This page folds all three into one list per spec and goal: the base is the sim best-in-slot, and the other guides’ picks appear in each slot’s <b>alternatives</b> with a blue tag (Budget, CC hit-cap, CC all-out, CC no-gold) so you can see exactly where they diverge.'],
     ['What is Artisan’s Tier and do I need the Rousing Seed Pod?', 'Crafted Grimstitch pieces are BoE and carry <b>Unique-Equipped: Artisan’s Tier (1)</b> — you can wear only one crafted piece at a time. The <b>Rousing Seed Pod</b> (item 274379, 10g, Revered with Guardians of Hyjal, sold by Rhylin Stonethorn at 70.6, 51.2 on Mount Hyjal) raises the limit to 2. ConquestCapped’s 5-piece hit-capped build uses two crafts (Gloves + Pants), so it assumes the Seed Pod; without it, wear crafted Pants + Darkmantle Grips. Try it in the <a href="#tier-set">set planner</a>.'],
     ['Where do Grimstitch gloves and legs come from?', '<b>Crafted Leatherworking only</b>, as of 15 Dec 2026. A token version exists in the item data (Gloves 280875, Legs 280872), but no open boss drops a hands or legs Sentinel token yet. Patterns are sold by <b>Aisarra Nightmeadow</b> (71, 51.2) on Mount Hyjal and crafted at the <b>Sewing Machine</b> at the Hyjal camp. The Pants pattern needs Friendly with Guardians of Hyjal plus the “Friendly Advice” quest; the other patterns need more reputation and the matching Leatherworking specialization.'],
-    ['Is Felstriker worth farming?', 'Only as a lottery ticket. It is a 1.2–1.6% drop from Warchief Rend Blackhand in Upper Blackrock Spire and MythicSim’s assumed main hand for Assassination and Subtlety (pre-raid and Tier 1). Teddys skips it: his all-out set loses only ≈30 DPS once Felstriker is removed (≈877–880 vs 897), and the budget set sits at 851. Use Distracting Dagger, Barman Shanker or Dal’Rend’s swords until it drops.'],
+    ['Is Felstriker worth farming?', 'Only as a lottery ticket. It is a 1.2–1.6% drop from Warchief Rend Blackhand in Upper Blackrock Spire and MythicSim’s assumed main hand for Assassination and Subtlety (pre-raid and Tier 1). Teddys skips it: his all-out set loses only ≈30 DPS once Felstriker is removed (≈877–880 vs 897), and the Combat budget set sits at 851. In our Subtlety budget sims it is the single biggest upgrade: swapping Barman Shanker for Felstriker (with Distracting Dagger kept) moves the budget list from 1,079 to ≈1,144 DPS (+6.0%). Still a ~1.6% drop — use Barman Shanker, Heartseeker or Alcor’s Sunrazor until it shows up.'],
+    ['Where do the Subtlety budget list and its numbers come from?', 'We took the gear choices of Teddys’ budget video (Shadowcraft 5pc, Devilsaur 2pc, badge gear, Mark of Fordring, a solo-farmable ring, Blackhand’s Breadth + Heart of Wyrmthalak, Bloodseeker) and gave the list Subtlety’s daggers: Barman Shanker + Distracting Dagger. We then ran MythicSim’s open-source engine (forever-engine commit <code>f12f3f66c</code> — the revision the 15 Dec BiS pages cite) with the Skyborne (High Order) Hemorrhage reference profile: 12/8/31 talents, the standard pre-raid fight, no raid buffs beyond the reference setup, 10,000 iterations. The same profile reproduces the published Subtlety pre-raid BiS at 1,183.8 DPS (published: 1,183), which is how we checked the setup. Result: the budget list sims <b>1,079 DPS</b> — 8.9% behind the 1,183 pre-raid BiS. Heartseeker + Distracting Dagger is the best budget combo (+1.6%, 1,096), Shanker + Skilled Fighting Blade −1.1%, Shanker + Bonescraper −0.5%. Every alternative in that list is its own one-item sim; note that swapping a single Shadowcraft piece for a Darkmantle or Dawn Armor piece loses DPS because it breaks the 5pc bonus — those upgrades only work as a full set swap.'],
     ['Do I need AV Exalted, Darkmantle or Devilsaur?', '<b>Not with the budget path.</b> Don Julio’s Band needs Exalted with Stormpike Guard in Alterac Valley (Teddys calls it a 10–20 hour grind), the Darkmantle Tier 0.5 questline costs roughly 700–800g+, and the Devilsaur pair is about 50g on an Alliance PvP realm per Teddys. Budget uses badge gear (250 Tarnished Undermine Reals for cloak + ring + belt), a solo-farmable Blackstone Ring, Shadowcraft 5pc and the Devilsaur pair — no Darkmantle, no Dawn Armor, no AV.'],
     ['What are Tarnished Undermine Reals and Pix Xizzix?', 'Badges from WoW Forever content, spent at <b>Pix Xizzix</b> in Stranglethorn Vale. Howler’s Furs (cloak) and Cutthroat’s Signet (ring) cost 75 each, Assassin’s Waistguard (belt) 100, and the Adaptive Combat Assistant trinket 125.'],
     ['Is Molten Core out? Where is Tier 2?', 'No. Phase 1 (opened 9 Dec 2026) has Barrow Deeps, Hyjal Summit and Onyxia’s Lair. Onyxia drops <b>Tier 1 helm tokens</b> instead of Tier 2 helms, and Molten Core is not part of this tier. The roadmap has a legendary Taldramir questline plus two raids and two dungeons in spring 2027, with more in summer.'],

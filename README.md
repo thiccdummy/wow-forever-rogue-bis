@@ -7,8 +7,8 @@ Open `index.html` in a browser — no build step, no dependencies, works offline
 ## What is in the explorer
 
 - **Spec tabs:** Combat, Assassination, Subtlety.
-- **Goals:** Tier 1 Raid, Pre-Raid, and a low-effort Budget Pre-Raid list (Combat).
-- **Weapon combinations:** pick a pair (e.g. Mace + Dagger BiS, Maces, Swords, Dal’Rend’s pair, Barman Shanker + Distracting Dagger, no-Felstriker pair) and the DPS tile updates.
+- **Goals:** Tier 1 Raid, Pre-Raid, and a low-effort Budget Pre-Raid list (Combat and Subtlety). Subtlety’s budget list applies Teddys’ budget strategy to a dagger build (Barman Shanker + Distracting Dagger, Shadowcraft 5pc + Devilsaur 2pc) and was simmed on MythicSim’s open-source engine (forever-engine `f12f3f66c`, Skyborne Hemorrhage profile, 10,000 iterations): 1,079 DPS base, with simmed weapon combos and one-item upgrade swaps.
+- **Weapon combinations:** pick a pair (e.g. Mace + Dagger BiS, Maces, Swords, Dal’Rend’s pair, Shanker + Distracting Dagger, Heartseeker + Distracting, Shanker + Skilled Fighting Blade, Felstriker upgrade) and the DPS tile updates.
 - **Every slot** shows the item, its stats, where to get it and a **drop-rate / acquisition chip** (`15.27% drop`, `Quest reward`, `Crafted / AH`, `75 Reals`, `Exalted`, `Not recorded` …).
 - **Alternatives** per slot merge every guide we track: MythicSim per-item % DPS deltas, ConquestCapped hit-capped / no-gold picks, and Teddys’ budget picks (tagged `CC hit-cap`, `CC all-out`, `CC no-gold`, `Budget`, `Sim BiS`).
 - **Checklists** per spec/goal saved in `localStorage`; Horde-only options are hidden by default for an Alliance rogue.
@@ -22,6 +22,8 @@ Open `index.html` in a browser — no build step, no dependencies, works offline
 - **Enchants & consumables**, **sources**, **changelog** and **FAQ**.
 
 ## Sources (as of 15 Dec 2026)
+
+- **MythicSim forever-engine** (open source, MIT) — [sage3648/mythicsim-forever-engine](https://github.com/sage3648/mythicsim-forever-engine) commit `f12f3f66c`; used for our Subtlety budget pre-raid sims (10,000 iterations, Skyborne Hemorrhage profile)
 
 - **MythicSim** — WoW Forever Rogue BiS (sims posted 14–15 Dec 2026, provisional, 10,000 iterations)
 - **ConquestCapped** — Combat Rogue BiS, raids overview, Tier set, tokens, raid guides (13–15 Dec 2026)
