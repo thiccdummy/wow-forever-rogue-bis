@@ -971,7 +971,8 @@
       '</div>' +
       '<section class="card caveat-card"><h3>Read the numbers like a rogue, not a marketer</h3><ul class="caveat-grid">' + caveats + '</ul>' +
         '<div style="margin-top:14px">' + methods + '</div>' +
-      '</section>';
+      '</section>' +
+      renderSimonize();
   }
 
   /* == APP PART 5 == */
@@ -1034,6 +1035,84 @@
       '<div class="trinket-grid">' + trinkets + '</div>';
   }
 
+  /* ------------------------------------------------------------------ Simonize cross-check */
+  function renderSimonize() {
+    var S = D.simonize;
+    if (!S) return '';
+    function f2(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function list(title, small, rows, n, start) {
+      var html = '<div class="sim-list"><h5><span>' + esc(title) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</h5><ol>';
+      rows.slice(start || 0, (start || 0) + (n || 8)).forEach(function (r, i) {
+        html += '<li' + (i === 0 && !start ? ' class="top"' : '') + '><span class="r">' + ((start || 0) + i + 1) + '</span><span class="n">' + esc(r[0]) + '</span><span class="v">' + f2(r[1]) + '</span></li>';
+      });
+      return html + '</ol></div>';
+    }
+    function trinketList(rows) {
+      var html = '<div class="sim-trows"><div class="sim-trow head"><span class="r">#</span><span class="n">Trinket (condition)</span><span class="g">+DPS</span><span class="v">DPS</span></div>';
+      rows.slice(0, 14).forEach(function (r, i) {
+        html += '<div class="sim-trow' + (i === 0 ? ' top' : '') + '"><span class="r">' + (i + 1) + '</span><span class="n">' + esc(r[0]) + '</span><span class="g">+' + f2(r[2]) + '</span><span class="v">' + f2(r[1]) + '</span></div>';
+      });
+      return html + '</div>';
+    }
+
+    /* armor table */
+    var AR = S.armor.rows, best = [-1, -1, -1], bestRow = [-1, -1, -1];
+    AR.forEach(function (r, i) {
+      for (var c = 0; c < 3; c++) if (r[c + 1] != null && r[c + 1] > best[c]) { best[c] = r[c + 1]; bestRow[c] = i; }
+    });
+    var armorHead = S.armor.specs.map(function (sp) { return '<th class="num">' + esc(sp) + '</th>'; }).join('');
+    var armorBody = AR.map(function (r, i) {
+      var isTop = bestRow.indexOf(i) !== -1;
+      return '<tr' + (isTop ? ' class="top"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + esc(r[0]) + '</td>' +
+        [1, 2, 3].map(function (c) { return '<td class="num' + (bestRow[c - 1] === i ? ' best' : '') + '">' + f2(r[c]) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+
+    var W = S.weapons;
+    var weaponsHTML =
+      list('Subtlety · main hand', 'DPS', W.subtlety.mh, 10) +
+      list('Subtlety · off hand', 'DPS', W.subtlety.oh, 8) +
+      list('Combat Venom · main hand', 'DPS', W.combat.mh, 8) +
+      list('Combat Venom · off hand', 'DPS', W.combat.oh, 8) +
+      list('Assassination · main hand', 'Stormshroud · DPS', W.assassination.mh, 7) +
+      list('Assassination · off hand', 'Stormshroud · DPS', W.assassination.oh, 7);
+
+    var M = S.misc;
+    var miscHTML =
+      list('Amulets', 'DPS', M.amulets, 7) +
+      list('Rings', 'DPS', M.rings, 8) +
+      list('Cloaks', 'DPS', M.cloaks, 7) +
+      list('Ranged', 'DPS', M.ranged, 7);
+
+    var takeaways = [
+      '<b>Where it agrees.</b> His top armor setups are exactly our lists: <i>4 Darkmantle, 2 Devilsaur, Assassin’s Waistguard, Dawn Armor</i> for Combat and Subtlety, and <i>4 Darkmantle, 3 Stormshroud, Assassin’s Waistguard</i> for Assassination. Subtlety off hand = Distracting Dagger; Heart of Wyrmthalak and Maelstrom are the top two trinkets; Cape of the Black Baron beats Howler’s Furs; Cutthroat’s Signet &gt; Blackstone Ring &gt; Tarnished Elven Ring; Mark of Fordring is 0.45 DPS behind Amulet of the Darkmoon; the ranged weapons are all within 0.4% (Boomstick +0.3 over Bloodseeker on his sheet; our budget sim: +0.07%).',
+      '<b>Where it differs — Subtlety main hand.</b> His 124-buff sims put <b>Persuader</b> (1,074.99) just ahead of Felstriker (1,072.29) and rate slow non-daggers (Teebu’s, Sword of Zeal, Ironfoe) highly. MythicSim and our engine profile keep <b>Felstriker #1</b>: on the pre-raid BiS set, Persuader sims −3.72% and Teebu’s −3.67% in our runs, matching MythicSim’s −3.75% / −3.66%. On the much lower-AP <i>budget</i> set our sims agree with him: Heartseeker, Persuader and Teebu’s all beat Barman Shanker by +1.6% and Ironfoe by +2.0% — we added them as weapon combos.',
+      '<b>Budget armor swap.</b> His sheet puts <i>5 Shadowcraft + 2 Devilsaur + Dawn Armor</i> (Shadowcraft Belt) 0.4% ahead of <i>5 Shadowcraft + 2 Devilsaur + Assassin’s Waistguard</i> for Subtlety (1,051.72 vs 1,047.40). Our budget sim: +0.42% (1,079 → 1,083 DPS). Real, but Dawn Armor costs ≈300g, so it is listed as a Waist alternative (Shadowcraft Belt) rather than made the budget default.',
+      '<b>Trinkets we had not covered.</b> Added <b>Highborne Research Tablet</b> (Alliance quest, Azshara), <b>Bolt’s Charged Eyeball</b> (The Shaper’s Terrace), <b>Seal of the Dawn</b> (Undead only), <b>Flamebreak Talisman</b> (Blackmaw Hold) and <b>Molten Heart of the Mountain</b> (Enchanting) to the trinket cards and to every Tier 1 / pre-raid Trinket 2 list, tagged “Simonize · 124 buffs”. Validated on the Subtlety budget set: Bolt’s Eyeball +0.45% and Highborne Tablet +0.37% beat Blackhand’s Breadth; Seal of the Dawn is −0.75% on a non-undead boss.'
+    ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+
+    return '<section class="card simonize-card" id="simonize">' +
+      '<div class="cc-head"><div><h3>Simonize’s rogue sheet — cross-check</h3><p class="cc-sub">' + esc(S.source) + ' · wowsims.com/forever · 124 buffs</p></div>' +
+        '<a class="cc-date" href="' + esc(S.url) + '" target="_blank" rel="noopener noreferrer">Open sheet ' + svg('ext') + '</a></div>' +
+      '<p class="sim-intro">Simonize’s spreadsheet is the rogue Discord’s community comparison sheet: <b>wowsims.com/forever</b> runs at <b>124 buffs</b> for armor combinations, main-hand and off-hand weapons, and trinkets (both with and without their conditional bonus), plus an older amulet/ring/cloak/ranged sheet that predates the 4 Dec buff updates. It is an independent third opinion — we do not treat it as gospel. Where its numbers disagreed with MythicSim or our lists, we re-ran them on the MythicSim engine (same Subtlety reference profile as the budget tab) before changing anything.</p>' +
+
+      '<div class="sim-block"><h4>Armor combinations <small>8 armor slots (head → feet) · DPS per spec · 124 buffs · gold = best for that spec</small></h4>' +
+        '<div class="table-scroll"><table class="data-table sim-table"><thead><tr><th class="num">#</th><th>Armor setup</th>' + armorHead + '</tr></thead><tbody>' + armorBody + '</tbody></table></div>' +
+        '<p class="note" style="margin-top:8px">' + esc(S.armor.note) + '</p></div>' +
+
+      '<div class="sim-block"><h4>Weapons <small>main hand and off hand by spec · 124 buffs · DPS</small></h4><div class="sim-grid sim-weapons">' + weaponsHTML + '</div></div>' +
+
+      '<div class="sim-two">' +
+        '<div class="sim-block"><h4>Trinkets · Subtlety Hemorrhage <small>gain over no trinket (1,044.05 DPS)</small></h4>' + trinketList(S.trinkets.subtlety) + '</div>' +
+        '<div class="sim-block"><h4>Trinkets · Combat Sinister Strike <small>gain over no trinket (944.42 DPS)</small></h4>' + trinketList(S.trinkets.combat) + '</div>' +
+      '</div>' +
+      '<p class="note" style="margin-top:8px">' + esc(S.trinkets.note) + '</p>' +
+
+      '<div class="sim-block"><h4>Amulets · rings · cloaks · ranged <small>' + esc(M.note) + '</small></h4><div class="sim-grid">' + miscHTML + '</div></div>' +
+
+      '<div class="sim-block sim-takeaway"><h4>What we took from it — and what changed on this page</h4><ul>' + takeaways + '</ul></div>' +
+    '</section>';
+  }
+
   /* ------------------------------------------------------------------ enchants & consumables */
   function renderExtras() {
     var E = D.enchants, C = D.consumables;
@@ -1067,6 +1146,7 @@
     ['Where do Grimstitch gloves and legs come from?', '<b>Crafted Leatherworking only</b>, as of 15 Dec 2026. A token version exists in the item data (Gloves 280875, Legs 280872), but no open boss drops a hands or legs Sentinel token yet. Patterns are sold by <b>Aisarra Nightmeadow</b> (71, 51.2) on Mount Hyjal and crafted at the <b>Sewing Machine</b> at the Hyjal camp. The Pants pattern needs Friendly with Guardians of Hyjal plus the “Friendly Advice” quest; the other patterns need more reputation and the matching Leatherworking specialization.'],
     ['Is Felstriker worth farming?', 'Only as a lottery ticket. It is a 1.2–1.6% drop from Warchief Rend Blackhand in Upper Blackrock Spire and MythicSim’s assumed main hand for Assassination and Subtlety (pre-raid and Tier 1). Teddys skips it: his all-out set loses only ≈30 DPS once Felstriker is removed (≈877–880 vs 897), and the Combat budget set sits at 851. In our Subtlety budget sims it is the single biggest upgrade: swapping Barman Shanker for Felstriker (with Distracting Dagger kept) moves the budget list from 1,079 to ≈1,144 DPS (+6.0%). Still a ~1.6% drop — use Barman Shanker, Heartseeker or Alcor’s Sunrazor until it shows up.'],
     ['Where do the Subtlety budget list and its numbers come from?', 'We took the gear choices of Teddys’ budget video (Shadowcraft 5pc, Devilsaur 2pc, badge gear, Mark of Fordring, a solo-farmable ring, Blackhand’s Breadth + Heart of Wyrmthalak, Bloodseeker) and gave the list Subtlety’s daggers: Barman Shanker + Distracting Dagger. We then ran MythicSim’s open-source engine (forever-engine commit <code>f12f3f66c</code> — the revision the 15 Dec BiS pages cite) with the Skyborne (High Order) Hemorrhage reference profile: 12/8/31 talents, the standard pre-raid fight, no raid buffs beyond the reference setup, 10,000 iterations. The same profile reproduces the published Subtlety pre-raid BiS at 1,183.8 DPS (published: 1,183), which is how we checked the setup. Result: the budget list sims <b>1,079 DPS</b> — 8.9% behind the 1,183 pre-raid BiS. Heartseeker + Distracting Dagger is the best budget combo (+1.6%, 1,096), Shanker + Skilled Fighting Blade −1.1%, Shanker + Bonescraper −0.5%. Every alternative in that list is its own one-item sim; note that swapping a single Shadowcraft piece for a Darkmantle or Dawn Armor piece loses DPS because it breaks the 5pc bonus — those upgrades only work as a full set swap.'],
+    ['What did Simonize’s rogue sheet change?', 'It is an independent wowsims.com/forever sheet at 124 buffs (Rogue Discord), so we added it as a cross-check — not as gospel. <b>Where it agrees:</b> its top armor setups match ours for all three specs, Subtlety off hand is Distracting Dagger, Heart of Wyrmthalak + Maelstrom are the top trinkets, and its ring/cloak/amulet/ranged ordering matches. <b>Where it differs:</b> it ranks Persuader just ahead of Felstriker for Subtlety main hand; our runs on the MythicSim engine keep Felstriker #1 on the pre-raid BiS set (Persuader −3.72%, matching MythicSim’s −3.75%) but agree with Simonize on the <i>budget</i> set, where Heartseeker, Persuader and Teebu’s beat Barman Shanker by +1.6% and Ironfoe by +2.0% — those are now weapon combos. It also flagged trinkets we had not covered: Highborne Research Tablet (Alliance quest), Bolt’s Charged Eyeball (The Shaper’s Terrace), Seal of the Dawn (Undead only), Flamebreak Talisman and Molten Heart of the Mountain — now in the trinket cards and Trinket 2 alternatives. Our budget sims confirmed Bolt’s Eyeball (+0.45%) and Highborne Tablet (+0.37%) beat Blackhand’s Breadth. Finally, its Shadowcraft Belt + Dawn Armor budget variant sims +0.42% for us (sheet: +0.41%) — listed as a Waist alternative, but Dawn Armor costs ≈300g. Full tables are in <a href="#dps">DPS &amp; stats → Simonize’s rogue sheet</a>.'],
     ['Do I need AV Exalted, Darkmantle or Devilsaur?', '<b>Not with the budget path.</b> Don Julio’s Band needs Exalted with Stormpike Guard in Alterac Valley (Teddys calls it a 10–20 hour grind), the Darkmantle Tier 0.5 questline costs roughly 700–800g+, and the Devilsaur pair is about 50g on an Alliance PvP realm per Teddys. Budget uses badge gear (250 Tarnished Undermine Reals for cloak + ring + belt), a solo-farmable Blackstone Ring, Shadowcraft 5pc and the Devilsaur pair — no Darkmantle, no Dawn Armor, no AV.'],
     ['What are Tarnished Undermine Reals and Pix Xizzix?', 'Badges from WoW Forever content, spent at <b>Pix Xizzix</b> in Stranglethorn Vale. Howler’s Furs (cloak) and Cutthroat’s Signet (ring) cost 75 each, Assassin’s Waistguard (belt) 100, and the Adaptive Combat Assistant trinket 125.'],
     ['Is Molten Core out? Where is Tier 2?', 'No. Phase 1 (opened 9 Dec 2026) has Barrow Deeps, Hyjal Summit and Onyxia’s Lair. Onyxia drops <b>Tier 1 helm tokens</b> instead of Tier 2 helms, and Molten Core is not part of this tier. The roadmap has a legendary Taldramir questline plus two raids and two dungeons in spring 2027, with more in summer.'],

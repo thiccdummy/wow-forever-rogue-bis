@@ -1024,3 +1024,56 @@ footer { border-top: 1px solid var(--line); padding: 30px 0 40px; margin-top: 20
 /* Subtlety budget additions: let the 5-combo row wrap on narrower screens */
 .combo-bar .seg { flex-wrap: wrap; max-width: 100%; }
 .seg.goal-seg { flex-wrap: wrap; }
+
+/* ==========================================================================
+   Simonize sheet cross-check (DPS & stats)
+   ========================================================================== */
+.simonize-card { margin-top: 16px; }
+.sim-intro { color: var(--ink-2); font-size: 13.5px; line-height: 1.65; margin: 4px 0 4px; max-width: 1000px; }
+.sim-intro b { color: var(--ink); font-weight: 600; }
+.sim-block { margin-top: 20px; }
+.sim-block h4 { font-family: var(--sans); font-size: 11.5px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin: 0 0 9px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; }
+.sim-block h4 small { text-transform: none; letter-spacing: 0; color: var(--mut); font-weight: 500; font-size: 11.5px; }
+.sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+.sim-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sim-list { padding: 12px 14px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.026); border: 1px solid var(--line); min-width: 0; }
+.sim-list h5 { margin: 0 0 7px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 650; color: var(--ink); letter-spacing: 0.02em; }
+.sim-list h5 small { font-weight: 500; color: var(--mut); font-size: 10.5px; text-align: right; }
+.sim-list ol { list-style: none; margin: 0; padding: 0; }
+.sim-list li { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; border-top: 1px dashed rgba(255, 255, 255, 0.07); font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+.sim-list li:first-child { border-top: 0; }
+.sim-list li .r { flex: 0 0 16px; color: var(--dim); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sim-list li .n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sim-list li .v { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-list li.top .n { color: var(--ink); font-weight: 650; }
+.sim-list li.top .v, .sim-list li.top .r { color: var(--gold-2); }
+.sim-table { font-size: 12.5px; }
+.sim-table td, .sim-table th { padding: 7px 10px; }
+.sim-table th.num, .sim-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-table td:nth-child(2) { min-width: 220px; }
+.sim-table tr.top td { background: rgba(240, 182, 74, 0.045); }
+.sim-table td.best { color: var(--gold-2); font-weight: 700; }
+.sim-trows { border-radius: 12px; background: rgba(255, 255, 255, 0.026); border: 1px solid var(--line); padding: 4px 12px; }
+.sim-trow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 64px 64px; gap: 8px; align-items: baseline; padding: 5px 0; border-top: 1px dashed rgba(255, 255, 255, 0.07); font-size: 12.5px; }
+.sim-trow:first-child { border-top: 0; }
+.sim-trow.head { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut); font-weight: 700; padding: 6px 0 4px; }
+.sim-trow .r { color: var(--dim); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sim-trow .n { color: var(--ink-2); overflow-wrap: anywhere; line-height: 1.4; }
+.sim-trow .g, .sim-trow .v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-trow .g { color: #b4e88a; font-weight: 650; }
+.sim-trow .v { color: var(--mut); }
+.sim-trow.top .n { color: var(--ink); font-weight: 600; }
+.sim-trow.top .v { color: var(--ink-2); }
+.sim-takeaway ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sim-takeaway li { position: relative; padding-left: 20px; font-size: 12.8px; line-height: 1.6; color: var(--ink-2); }
+.sim-takeaway li::before { content: "→"; position: absolute; left: 0; top: 0; color: var(--gold); font-weight: 700; }
+.sim-takeaway li b { color: var(--ink); font-weight: 600; }
+.sim-takeaway li i { font-style: normal; color: #d8c9ab; }
+@media (max-width: 760px) {
+  .sim-two { grid-template-columns: 1fr; }
+  .sim-trow { grid-template-columns: 20px minmax(0, 1fr) 54px 54px; gap: 6px; font-size: 11.8px; }
+  .sim-table td:nth-child(2) { min-width: 170px; }
+}
+.sim-weapons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 980px) { .sim-weapons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .sim-weapons { grid-template-columns: 1fr; } }

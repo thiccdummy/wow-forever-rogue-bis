@@ -9,6 +9,7 @@ Open `index.html` in a browser — no build step, no dependencies, works offline
 - **Spec tabs:** Combat, Assassination, Subtlety.
 - **Goals:** Tier 1 Raid, Pre-Raid, and a low-effort Budget Pre-Raid list (Combat and Subtlety). Subtlety’s budget list applies Teddys’ budget strategy to a dagger build (Barman Shanker + Distracting Dagger, Shadowcraft 5pc + Devilsaur 2pc) and was simmed on MythicSim’s open-source engine (forever-engine `f12f3f66c`, Skyborne Hemorrhage profile, 10,000 iterations): 1,079 DPS base, with simmed weapon combos and one-item upgrade swaps.
 - **Weapon combinations:** pick a pair (e.g. Mace + Dagger BiS, Maces, Swords, Dal’Rend’s pair, Shanker + Distracting Dagger, Heartseeker + Distracting, Shanker + Skilled Fighting Blade, Felstriker upgrade) and the DPS tile updates.
+- **Cross-check with Simonize’s sheet:** the Rogue Discord community spreadsheet (wowsims.com/forever, 124 buffs) is shown in DPS & stats — armor combos, weapons, trinkets, rings/amulets/cloaks/ranged — and its findings are folded in: new trinket alternatives (Highborne Research Tablet, Bolt’s Charged Eyeball, Seal of the Dawn, Flamebreak Talisman, Molten Heart of the Mountain), non-dagger/Heartseeker Subtlety budget weapon combos, and the Shadowcraft Belt + Dawn Armor budget swap.
 - **Every slot** shows the item, its stats, where to get it and a **drop-rate / acquisition chip** (`15.27% drop`, `Quest reward`, `Crafted / AH`, `75 Reals`, `Exalted`, `Not recorded` …).
 - **Alternatives** per slot merge every guide we track: MythicSim per-item % DPS deltas, ConquestCapped hit-capped / no-gold picks, and Teddys’ budget picks (tagged `CC hit-cap`, `CC all-out`, `CC no-gold`, `Budget`, `Sim BiS`).
 - **Checklists** per spec/goal saved in `localStorage`; Horde-only options are hidden by default for an Alliance rogue.
@@ -23,8 +24,8 @@ Open `index.html` in a browser — no build step, no dependencies, works offline
 
 ## Sources (as of 15 Dec 2026)
 
+- **Simonize — WoW Forever rogue spreadsheet (Rogue discord):** [Google Sheets](https://docs.google.com/spreadsheets/d/1jhVXKJ-9VJ_RNWD6qJNWlyJdAnZtTa_HqmPAW-dh5uY) — independent 124-buff wowsims comparisons used as a cross-check
 - **MythicSim forever-engine** (open source, MIT) — [sage3648/mythicsim-forever-engine](https://github.com/sage3648/mythicsim-forever-engine) commit `f12f3f66c`; used for our Subtlety budget pre-raid sims (10,000 iterations, Skyborne Hemorrhage profile)
-
 - **MythicSim** — WoW Forever Rogue BiS (sims posted 14–15 Dec 2026, provisional, 10,000 iterations)
 - **ConquestCapped** — Combat Rogue BiS, raids overview, Tier set, tokens, raid guides (13–15 Dec 2026)
 - **Teddys** — [“Rogue Budget Pre-Raid BiS in WoW Forever”](https://youtu.be/91bgS6FpYCU) (YouTube, 10:41)
