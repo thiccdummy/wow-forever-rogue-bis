@@ -315,18 +315,20 @@
   function renderHero() {
     var rows = D.dps.bis.rows.map(function (r) {
       var rgb = hexToRgb(r.color);
-      var w = Math.max(8, Math.round((r.t1 / 1200) * 100));
+      var hasT1 = r.t1 != null;
+      var value = hasT1 ? r.t1 : r.pre;
+      var w = Math.max(8, Math.round((value / 1250) * 100));
       return '<div class="snap-row" style="--rgb:' + rgb + '">' +
-        '<div class="nm">' + esc(r.spec) + '<small>' + esc(r.pct) + ' to Tier 1</small></div>' +
+        '<div class="nm">' + esc(r.spec) + '<small>' + (hasT1 ? esc(r.pct) + ' to Tier 1' : 'no Tier 1 BiS (16 Dec)') + '</small></div>' +
         '<div class="snap-bar"><i style="width:' + w + '%"></i></div>' +
-        '<div class="val" style="color:' + esc(r.color) + '">' + fmt(r.t1) + '<small>DPS · Tier 1</small></div>' +
+        '<div class="val" style="color:' + esc(r.color) + '">' + fmt(value) + '<small>' + (hasT1 ? 'DPS · Tier 1' : 'DPS · pre-raid') + '</small></div>' +
       '</div>';
     }).join('');
     $('#hero-panel').innerHTML =
       '<div class="snapshot">' +
-        '<div class="snap-head"><div><h3>Tier 1 DPS snapshot</h3><p>MythicSim BiS pages, with trinkets · simmed 15 Dec 2026</p></div><span class="chip chip-gold">Provisional</span></div>' +
+        '<div class="snap-head"><div><h3>DPS snapshot</h3><p>MythicSim 16 Dec 2026 sims, with trinkets · engine 9ba158bdd</p></div><span class="chip chip-gold">Provisional</span></div>' +
         '<div class="snap-rows">' + rows + '</div>' +
-        '<div class="snap-foot"><span>Pre-raid → Tier 1: Combat 1,084 → 1,124 · Assassination 1,120 → 1,130 · Subtlety 1,183 → 1,195.</span><a href="#dps">Read the caveats →</a></div>' +
+        '<div class="snap-foot"><span>Tier 1 vs pre-raid: Subtlety 1,187 → 1,235 (+4.3%) · Assassination 1,124 → 1,166 (+4.1%) · Combat no Tier 1 BiS list — its tier-list raid build is 1,166 DPS.</span><a href="#dps">Read the caveats →</a></div>' +
       '</div>' +
       '<div class="snap-float">' +
         '<span class="icon sm q5"><span class="icon-mono">B</span></span>' +
@@ -347,9 +349,10 @@
       }
       return { val: '—', sub: 'Combo not simmed — ' + combo.label };
     }
-    if (goal.key === 't1') sub = (bs && bs.vsPre ? bs.vsPre + ' vs pre-raid (' + fmt(bs.preDps) + ')' : 'Tier 1 BiS');
+    if (goal.dpsSub) sub = goal.dpsSub;
+    else if (goal.key === 't1') sub = (bs && bs.vsPre ? bs.vsPre + ' vs pre-raid (' + fmt(bs.preDps) + ')' : 'Tier 1 BiS');
     else if (goal.key === 'pre') sub = 'MythicSim · with trinkets';
-    else sub = goal.dpsSub || 'Teddys’ own sim profile';
+    else sub = 'Teddys’ own sim profile';
     return { val: fmt(goal.dps), sub: sub };
   }
   function raceSub(goal) {
@@ -401,7 +404,7 @@
       return '<button type="button" data-action="combo" data-combo="' + esc(c.id) + '"' + (c.id === combo.id ? ' class="active"' : '') + ' title="' + esc(c.note) + '">' +
         esc(c.label) + '<i class="c-delta' + cls + '">' + dTxt + '</i></button>';
     }).join('');
-    var comboNote = combo.note + (goal.key === 't1' && state.spec === 'combat' ? ' Hands and legs use the crafted BoE Grimstitch pieces (273929 / 273928) because no boss drops their tokens yet — Artisan’s Tier allows 2 crafts only with the Rousing Seed Pod.' : '');
+    var comboNote = combo.note;
 
     var html = '<div class="set-hero-top"><div>' +
         '<div class="sh-kicker">' + specChips +
@@ -409,7 +412,7 @@
         '</div>' +
         '<h3>' + esc(goal.title) + '</h3>' +
         '<p class="sh-summary">' + esc(goal.summary) + '</p>' +
-      '</div><span class="chip chip-mut">' + esc(goal.sourceLabel || (goal.key === 'budget' ? 'Teddys · 15 Dec 2026' : 'MythicSim · simmed 15 Dec 2026 · provisional')) + '</span></div>' +
+      '</div><span class="chip chip-mut">' + esc(goal.sourceLabel || (goal.key === 'budget' ? 'Teddys · 15 Dec 2026' : 'MythicSim · simmed 16 Dec 2026 · provisional')) + '</span></div>' +
       tiles +
       '<div class="variant-bar combo-bar"><b>Weapon combo</b><div class="seg">' + comboSeg + '</div><span class="combo-note">' + esc(comboNote) + '</span></div>' +
       '<div class="hit-note">' + svg('info') + '<span><b>Hit (' + goal.hit.total + '%):</b> ' + esc(goal.hit.note) + '</span></div>' +
@@ -508,7 +511,7 @@
       if (visAlts.length) {
         var hiddenVisible = hiddenAlts && state.horde;
         var explain = (goal.key === 'budget' && state.spec === 'subtlety')
-          ? 'Deltas are our 10,000-iteration one-item sims on the budget base (MythicSim engine f12f3f6): positive = DPS gained over this budget list. Blue tags say what kind of swap it is.'
+          ? 'Deltas are our 10,000-iteration one-item sims on the budget base (MythicSim engine 9ba158bdd): positive = DPS gained over this budget list. Blue tags say what kind of swap it is.'
           : '% deltas are MythicSim one-item swaps (negative = DPS lost vs the BiS piece; a swap can break a set bonus). Blue tags show which other guide also picks that item.';
         inner = '<div class="alts-head"><b>Alternatives for ' + esc(slot.slot) + '</b><span>' + explain + '</span></div>' +
           '<div class="alt-list">' + visAlts.map(function (a, i) { return altRowHTML(a, i); }).join('') + '</div>' +
@@ -847,7 +850,7 @@
   var RAID_RULES = [
     { icon: 'clock', title: 'Schedule & reset', text: 'All three raids opened <b>9 Dec 2026</b>. Weekly reset is <b>Tuesday 7:00 AM PST / Wednesday 5:00 AM CET</b>.' },
     { icon: 'users', title: 'Fixed sizes, no heroic', text: 'Barrow Deeps is <b>10-player</b>, Hyjal Summit <b>20-player</b>, Onyxia’s Lair <b>40-player</b>. There is no heroic mode.' },
-    { icon: 'bag', title: 'Loot & rewards', text: '<b>Group loot</b>, no GDKP. Raids award <b>Legacy Points</b> — 1 per raid. Tier 1 gear is mostly ilvl 65, with ilvl 75 chase items (seven found so far).' },
+    { icon: 'bag', title: 'Loot & rewards', text: '<b>Group loot</b>, no GDKP. Raids award <b>Legacy Points</b> — 1 per raid. Tier 1 gear runs ilvl 65–72 (Grimstitch is ilvl 70–72 after the 16 Dec update), with ilvl 75 chase items.' },
     { icon: 'flame', title: 'Buffs & debuffs', text: '<b>No world buffs</b>. Raid buffs last 1 hour, Shaman totems are raid-wide, and <b>Blessing of Salvation is gone</b>.' },
     { icon: 'lock', title: 'What is not in Tier 1', text: '<b>Molten Core is not part of the first tier.</b> Onyxia drops Tier 1 helm tokens here — not Tier 2 helms.' },
     { icon: 'scroll', title: 'Roadmap', text: 'Legendary <b>Taldramir, the Whispering Wood</b> (healing staff) questline arrives spring 2027. Two new raids and two dungeons are planned for spring 2027, more in summer.' },
@@ -916,11 +919,19 @@
     var maxT = Math.max.apply(null, T.rows.map(function (r) { return r.dps; }));
     var tierRows = T.rows.map(function (r) {
       var w = Math.round((r.dps / maxT) * 100);
-      return barRow(hexToRgb(r.color), '<span style="display:inline-flex;align-items:center;gap:7px">' + esc(r.spec) + '<span class="chip chip-mut">#' + r.rank + '</span></span>', r.dps, w, '<small>DPS · no trinkets</small> ');
+      return barRow(hexToRgb(r.color), '<span style="display:inline-flex;align-items:center;gap:7px">' + esc(r.spec) + '<span class="chip chip-mut">#' + r.rank + '</span></span>', r.dps, w, '<small>DPS · raid gear</small> ');
     }).join('');
 
     var bisRows = B.rows.map(function (r) {
       var rgb = hexToRgb(r.color);
+      if (r.t1 == null) {
+        var w0 = Math.round((r.pre / 1250) * 100);
+        return '<div class="chart-row" style="--rgb:' + rgb + '">' +
+          '<div class="cr-top"><b>' + esc(r.spec) + '</b><span><em>no Tier 1 list</em> ' + fmt(r.pre) + '<small>pre-raid</small></span></div>' +
+          '<div class="bar-pair"><div class="bar-track"><div class="bar-fill muted" style="width:' + w0 + '%"></div></div>' +
+          '<div class="bp-label"><span>pre-raid only — tiers list raid build 1,166</span><b>' + fmt(r.pre) + '</b></div></div>' +
+        '</div>';
+      }
       var w1 = Math.round((r.t1 / 1250) * 100), w0 = Math.round((r.pre / 1250) * 100);
       return '<div class="chart-row" style="--rgb:' + rgb + '">' +
         '<div class="cr-top"><b>' + esc(r.spec) + '</b><span><em>' + esc(r.pct) + '</em> ' + fmt(r.t1) + '<small>Tier 1</small></span></div>' +
@@ -943,9 +954,9 @@
 
     var caveats = [
       '<b>Different profiles.</b> MythicSim, ConquestCapped and Teddys use different gear assumptions, fight conditions and reference races. Never rank “MythicSim 1,084” against “Teddys 897” — compare numbers only inside their own source.',
-      '<b>Reference races are not Gnome (mostly).</b> Combat is simmed as a Night Elf, Subtlety as Skyborne (High Order) and only Assassination as a Gnome. Gnome racials (Eureka!, Expansive Mind) should help rather than hurt, but no public Gnome Combat/Subtlety sim exists yet.',
-      '<b>Provisional sims.</b> MythicSim’s numbers were simmed 15 Dec 2026 over 10,000 iterations with engine f12f3f66c and are marked provisional. Tier 1 launched six days earlier; expect revisions.',
-      '<b>Tier 1 fights happen in Hyjal.</b> MythicSim’s Tier 1 sims are fought in Hyjal with Flask of Natural Precision replacing the pre-raid flask, so the pre → Tier 1 comparison includes a flask change.',
+      '<b>Reference races are not Gnome (mostly).</b> Combat and Subtlety are simmed as Skyborne (High Order) and only Assassination as a Gnome. Gnome racials (Eureka!, Expansive Mind) should help rather than hurt, but no public Gnome Combat/Subtlety sim exists yet.',
+      '<b>Provisional sims.</b> MythicSim’s BiS pages were re-simmed 16 Dec 2026 over 10,000 iterations with engine 9ba158bdd (tier list, stat priority and consumables: 17 Dec, engine cda33ed) and are marked provisional. Tier 1 launched on 9 Dec; expect revisions.',
+      '<b>Tier 1 fights happen in Hyjal.</b> MythicSim’s Tier 1 sims are fought in Hyjal with Flask of Natural Precision replacing the pre-raid flask, so the pre → Tier 1 comparison includes a flask change. The pre-raid BiS tab is its own 16 Dec sim: Subtlety 1,187 · Assassination 1,124 · Combat 1,094 DPS.',
       '<b>One-item swaps.</b> MythicSim’s alternative deltas put one item onto the BiS build; a swap can break a set bonus (Devilsaur, Darkmantle, Dal’Rend’s, Grimstitch).',
       '<b>ConquestCapped publishes no DPS numbers.</b> Its contribution is the hit-capped 16.8% build, the no-gold set, stat weights and hit math — not a competing DPS figure.',
       '<b>Teddys’ numbers are his own.</b> Budget 851 vs all-out ≈897, or ≈877–880 once the 1.2–1.6% Felstriker drop is removed. That is the most useful comparison for a fresh 60: the budget set is ≈30 DPS behind the realistic all-out set.'
@@ -958,7 +969,7 @@
 
     $('#dps-content').innerHTML =
       '<div class="dps-grid">' +
-        '<article class="card chart-card"><div class="cc-head"><div><h3>Spec tier list</h3><p class="cc-sub">' + esc(T.source) + ' · ' + esc(T.note ? 'no trinkets' : '') + '</p></div><span class="cc-date">' + esc(T.date) + '</span></div>' +
+        '<article class="card chart-card"><div class="cc-head"><div><h3>Spec tier list</h3><p class="cc-sub">' + esc(T.source) + ' · raid gear, with the trinket pair</p></div><span class="cc-date">' + esc(T.date) + '</span></div>' +
           '<div class="chart-rows">' + tierRows + '</div>' +
           '<p class="chart-note">' + esc(T.note) + '</p></article>' +
         '<article class="card chart-card"><div class="cc-head"><div><h3>Pre-raid → Tier 1 BiS</h3><p class="cc-sub">' + esc(B.source) + '</p></div><span class="cc-date">' + esc(B.date) + '</span></div>' +
@@ -980,8 +991,13 @@
   var WEAPON_TYPE_ICONS = { 'Swords & Axes': 'swords', 'Maces': 'shield', 'Daggers & Fist weapons': 'dagger' };
   function renderStats() {
     var S = D.stats;
-    var epRows = S.priority.rows.map(function (r) {
-      return '<div class="ep-row"><span class="ep-name">' + esc(r.stat) + '</span><div class="ep-bar"><i style="width:' + Math.max(3, Math.round((r.ep / r.max) * 100)) + '%"></i></div><span class="ep-val">' + Number(r.ep).toFixed(2) + '</span><div class="ep-why">' + esc(r.note) + '</div></div>';
+    var epSpecsHTML = ['combat', 'assassination', 'subtlety'].map(function (sp) {
+      var e = S.priority.specs[sp];
+      var maxEp = Math.max.apply(null, e.rows.map(function (r) { return r.ep; }));
+      var rows = e.rows.map(function (r) {
+        return '<div class="ep-row"><span class="ep-name">' + esc(r.stat) + '</span><div class="ep-bar"><i style="width:' + Math.max(3, Math.round((r.ep / maxEp) * 100)) + '%"></i></div><span class="ep-val">' + Number(r.ep).toFixed(2) + '</span><div class="ep-why">' + esc(r.note) + '</div></div>';
+      }).join('');
+      return '<div class="ep-spec"><div class="ep-spec-head"><b>' + esc(e.name) + '</b><small>' + esc(e.build) + '</small></div><p class="ep-order">' + esc(e.order) + '</p><div class="ep-list">' + rows + '</div><p class="note">Weapon damage: <b>' + Number(e.weaponDamage).toFixed(2) + '</b> EP per point — listed separately by MythicSim, and worth more per point than any single stat above.</p></div>';
     }).join('');
     var caps = S.caps.map(function (c) {
       return '<div class="cap-card"><div class="cap-top"><b>' + esc(c.attack) + '</b><span>' + esc(c.cap) + '</span></div><div class="cap-rating">' + esc(c.rating) + '</div><p>' + esc(c.note) + '</p></div>';
@@ -1018,10 +1034,8 @@
     }).join('');
 
     $('#stats-content').innerHTML =
-      '<div class="stats-grid">' +
-        '<section class="card stat-card"><h3>Stat priority (Combat)</h3><p>' + esc(S.priority.source) + ' — ' + esc(S.priority.note) + '</p><div class="ep-list">' + epRows + '</div></section>' +
-        '<section class="card stat-card"><h3>Hit caps &amp; ratings</h3><p>Against a level 63 raid boss. Hit rating on gear is what to count; the caps are the target.</p><div class="caps-grid">' + caps + '</div><div class="ratings-strip">' + ratings + '</div></section>' +
-      '</div>' +
+      '<section class="card stat-card"><h3>Stat priority — per spec (EP, Attack Power = 1)</h3><p>' + esc(S.priority.source) + ' — ' + esc(S.priority.note) + '</p><div class="ep-specs">' + epSpecsHTML + '</div></section>' +
+      '<section class="card stat-card" style="margin-top:16px"><h3>Hit caps &amp; ratings</h3><p>Against a level 63 raid boss. Hit rating on gear is what to count; the caps are the target. Ratings per 1%: hit 10 · crit 14 · haste 10 · expertise 10 — Forever unifies melee and spell hit/crit.</p><div class="caps-grid">' + caps + '</div><div class="ratings-strip">' + ratings + '</div></section>' +
       '<section class="card stat-card" style="margin-top:16px"><h3>Hit math — how the lists add up</h3><p>ConquestCapped publishes hit totals; for MythicSim and the budget set the explorer adds up the “chance to hit” lines on the listed items’ tooltips, plus set bonuses.</p>' +
         '<div class="hit-math">' + hm + '</div>' +
         '<div style="margin-top:12px"><div class="small" style="margin-bottom:6px;font-weight:650;color:var(--ink-2)">MythicSim lists — tooltip sums</div><div class="ratings-strip">' + msHit + '</div></div>' +
@@ -1033,6 +1047,70 @@
         '<div class="table-scroll"><table class="data-table w-table"><thead><tr><th>Weapon</th><th>Hand &amp; type</th><th>What it does</th><th>Where from</th><th>Verdict</th></tr></thead><tbody>' + weaponRows + '</tbody></table></div></section>' +
       '<div class="subhead"><div><h3>Trinkets &amp; when to swap them</h3><p>Teddys’ rule: trinkets are the easiest swap — match them to the fight, not to a single BiS list. Orc and Ogre fights double Blackhand’s Breadth’s on-use and triple Heart of Wyrmthalak’s proc.</p></div></div>' +
       '<div class="trinket-grid">' + trinkets + '</div>';
+  }
+
+  /* ------------------------------------------------------------------ quick reference */
+  function renderQuickref() {
+    var host = document.getElementById('quickref-content');
+    var Q = D.quickref;
+    if (!host || !Q) return;
+    var SPEC_ORDER = ['combat', 'assassination', 'subtlety'];
+    var SPEC_RGB = { combat: '240,182,74', assassination: '224,98,93', subtlety: '181,140,242' };
+    var SPEC_ICON = { combat: 'swords', assassination: 'dagger', subtlety: 'eye' };
+    var GOAL_LABEL = { t1: 'Tier 1', pre: 'Pre-raid', budget: 'Budget' };
+
+    /* caps strip */
+    var capsHTML = Q.caps.map(function (c) {
+      return '<div class="qr-cap"><div class="qr-cap-top"><b>' + esc(c.attack) + '</b><span>' + esc(c.cap) + '</span></div><div class="qr-cap-rating">' + esc(c.rating) + '</div><p>' + esc(c.note) + '</p></div>';
+    }).join('');
+
+    var cards = SPEC_ORDER.map(function (sp) {
+      var info = Q.specs[sp];
+      var ep = D.stats.priority.specs[sp];
+      var cons = D.consumables.specs[sp].slots;
+      var goal = D.compiled[sp].goals;
+
+      /* talent trees */
+      var trees = info.talentTrees.map(function (t) {
+        if (!t.points) return '';
+        return '<div class="qr-tree"><div class="qr-tree-head"><b>' + esc(t.tree) + '</b><span>' + t.points + '</span></div><ul>' +
+          t.talents.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+      }).join('');
+
+      /* hit totals from the compiled lists */
+      var hitRows = Object.keys(goal).map(function (gk) {
+        var g = goal[gk];
+        var extra = g.hit.withPrecision != null ? ' <small>(+3% Precision → ' + g.hit.withPrecision + '%)</small>' : '';
+        var sub = (g.hit.gear + '% gear' + (g.hit.bonusSum ? ' + ' + g.hit.bonusSum + '% set' : '')) + extra;
+        return '<div class="qr-hit-row"><span class="qr-hit-name">' + esc(GOAL_LABEL[gk] || gk) + '</span><b>' + g.hit.total + '%</b><small>' + sub + '</small></div>';
+      }).join('');
+
+      /* EP rows */
+      var maxEp = Math.max.apply(null, ep.rows.map(function (r) { return r.ep; }));
+      var epRows = ep.rows.map(function (r) {
+        return '<div class="qr-ep-row"><span class="n">' + esc(r.stat.replace(' rating', '')) + '</span><span class="bar"><i style="width:' + Math.max(4, Math.round(r.ep / maxEp * 100)) + '%"></i></span><b>' + Number(r.ep).toFixed(2) + '</b></div>';
+      }).join('');
+
+      /* consumes */
+      var consRows = cons.map(function (c) {
+        var alt = c.alts && c.alts.length ? c.alts[0] : null;
+        return '<div class="qr-cons-row"><span class="sl">' + esc(c.slot) + '</span><span class="bs"><b>' + esc(c.name) + '</b> <i>' + esc(c.note) + '</i>' + (alt ? ' <small>alt: ' + esc(alt.name) + ' ' + esc(alt.delta) + '</small>' : '') + '</span><span class="ov">' + esc(c.over) + '</span></div>';
+      }).join('');
+
+      return '<article class="card qr-card" style="--rgb:' + SPEC_RGB[sp] + '">' +
+        '<header class="qr-head"><span class="qr-glyph">' + svg(SPEC_ICON[sp]) + '</span><div class="qr-title"><h3>' + esc(info.name) + ' <small>' + esc(info.talents) + '</small></h3><p>' + esc(ep.build) + ' · reference race: ' + esc(info.race) + '</p></div></header>' +
+        '<div class="qr-block qr-talents"><h4>Highest-DPS talents <small>' + esc(info.talents) + ' · ' + esc(info.talentsString) + '</small></h4><div class="qr-trees">' + trees + '</div></div>' +
+        '<div class="qr-block qr-hit"><h4>Hit cap <small>8% specials (80 rating) · 27% white DW (270) · 6.5% expertise (65)</small></h4><div class="qr-hits">' + hitRows + '</div></div>' +
+        '<div class="qr-block qr-ep"><h4>Stat priority <small>EP · Attack Power = 1</small></h4><p class="qr-order">' + esc(ep.order) + '</p>' + epRows + '<p class="qr-small">Weapon damage: <b>' + Number(ep.weaponDamage).toFixed(2) + '</b> EP per point</p></div>' +
+        '<div class="qr-block qr-cons"><h4>Raid consumes <small>best per slot · gain over none</small></h4>' + consRows + '<p class="qr-small">Flask: <b>Flask of Supreme Power</b> is the sim default outside Hyjal; in Hyjal the Tier 1 BiS sims use <b>Flask of Natural Precision</b>. Elixirs stack one per slot.</p></div>' +
+      '</article>';
+    }).join('');
+
+    host.innerHTML =
+      '<div class="qr-caps">' + capsHTML + '</div>' +
+      '<div class="qr-grid">' + cards + '</div>' +
+      '<ul class="qr-notes">' + Q.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' +
+      '<p class="note" style="margin-top:10px">Sources: MythicSim stat priority &amp; consumables (17 Dec 2026, engine cda33ed) · MythicSim BiS pages &amp; tier list (16 Dec 2026, engine 9ba158bdd) · EP = Attack Power 1.00. Consumable percentages are each slot’s gain over using nothing in that slot, simmed on the reference build; your gear can reorder close calls.</p>';
   }
 
   /* ------------------------------------------------------------------ Simonize cross-check */
@@ -1085,7 +1163,7 @@
 
     var takeaways = [
       '<b>Where it agrees.</b> His top armor setups are exactly our lists: <i>4 Darkmantle, 2 Devilsaur, Assassin’s Waistguard, Dawn Armor</i> for Combat and Subtlety, and <i>4 Darkmantle, 3 Stormshroud, Assassin’s Waistguard</i> for Assassination. Subtlety off hand = Distracting Dagger; Heart of Wyrmthalak and Maelstrom are the top two trinkets; Cape of the Black Baron beats Howler’s Furs; Cutthroat’s Signet &gt; Blackstone Ring &gt; Tarnished Elven Ring; Mark of Fordring is 0.45 DPS behind Amulet of the Darkmoon; the ranged weapons are all within 0.4% (Boomstick +0.3 over Bloodseeker on his sheet; our budget sim: +0.07%).',
-      '<b>Where it differs — Subtlety main hand.</b> His 124-buff sims put <b>Persuader</b> (1,074.99) just ahead of Felstriker (1,072.29) and rate slow non-daggers (Teebu’s, Sword of Zeal, Ironfoe) highly. MythicSim and our engine profile keep <b>Felstriker #1</b>: on the pre-raid BiS set, Persuader sims −3.72% and Teebu’s −3.67% in our runs, matching MythicSim’s −3.75% / −3.66%. On the much lower-AP <i>budget</i> set our sims agree with him: Heartseeker, Persuader and Teebu’s all beat Barman Shanker by +1.6% and Ironfoe by +2.0% — we added them as weapon combos.',
+      '<b>Where it differs — Subtlety main hand.</b> His 124-buff sims put <b>Persuader</b> (1,074.99) just ahead of Felstriker (1,072.29) and rate slow non-daggers (Teebu’s, Sword of Zeal, Ironfoe) highly. MythicSim and our engine profile keep <b>Felstriker #1</b>: on the pre-raid BiS set, Persuader sims −3.72% and Teebu’s −3.67% in our runs, and MythicSim’s 16 Dec list still keeps Felstriker #1 (Ironfoe −2.44%, Teebu’s −2.90%, Persuader −2.99%). On the much lower-AP <i>budget</i> set our sims agree with him: Heartseeker, Persuader and Teebu’s all beat Barman Shanker by +1.6% and Ironfoe by +2.0% — we added them as weapon combos.',
       '<b>Budget armor swap.</b> His sheet puts <i>5 Shadowcraft + 2 Devilsaur + Dawn Armor</i> (Shadowcraft Belt) 0.4% ahead of <i>5 Shadowcraft + 2 Devilsaur + Assassin’s Waistguard</i> for Subtlety (1,051.72 vs 1,047.40). Our budget sim: +0.42% (1,079 → 1,083 DPS). Real, but Dawn Armor costs ≈300g, so it is listed as a Waist alternative (Shadowcraft Belt) rather than made the budget default.',
       '<b>Trinkets we had not covered.</b> Added <b>Highborne Research Tablet</b> (Alliance quest, Azshara), <b>Bolt’s Charged Eyeball</b> (The Shaper’s Terrace), <b>Seal of the Dawn</b> (Undead only), <b>Flamebreak Talisman</b> (Blackmaw Hold) and <b>Molten Heart of the Mountain</b> (Enchanting) to the trinket cards and to every Tier 1 / pre-raid Trinket 2 list, tagged “Simonize · 124 buffs”. Validated on the Subtlety budget set: Bolt’s Eyeball +0.45% and Highborne Tablet +0.37% beat Blackhand’s Breadth; Seal of the Dawn is −0.75% on a non-undead boss.'
     ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
@@ -1121,38 +1199,52 @@
       var alt = s.alt && s.alt !== '—' ? esc(s.alt) + (s.note ? '<small>' + esc(s.note) + '</small>' : '') : (s.note ? '<small>' + esc(s.note) + '</small>' : '<span class="ench-none">—</span>');
       return '<tr><td class="en-slot">' + esc(s.slot) + '</td><td class="en-name' + (none ? ' ench-none' : '') + '">' + esc(none ? '—' : s.ench) + '</td><td class="en-alt">' + alt + '</td></tr>';
     }).join('');
-    var cons = C.items.map(function (x) {
-      return '<div class="cons-item"><div class="ci-kind">' + esc(x.kind) + '</div><div><b>' + esc(x.name) + '</b><span>' + esc(x.note) + '</span></div></div>';
+    var consSpecs = ['combat', 'assassination', 'subtlety'].map(function (sp) {
+      var nm = D.specInfo[sp].name;
+      var rowsC = C.specs[sp].slots.map(function (c) {
+        var alt = c.alts && c.alts.length ? c.alts[0] : null;
+        return '<tr><td class="cons-slot">' + esc(c.slot) + '</td><td><b>' + esc(c.name) + '</b> <span class="cons-over">' + esc(c.over) + '</span><small>' + esc(c.note) + (alt ? ' · next: ' + esc(alt.name) + ' ' + esc(alt.delta) : '') + '</small></td></tr>';
+      }).join('');
+      return '<div class="cons-spec"><h4>' + esc(nm) + '</h4><table class="data-table cons-table"><tbody>' + rowsC + '</tbody></table></div>';
     }).join('');
+    var refC = C.reference;
     $('#extras-content').innerHTML =
       '<div class="extras-grid">' +
-        '<section class="card table-card"><h3>Enchants by slot</h3><p>Exactly what MythicSim’s BiS pages list for the simulated builds. Where a list differs by spec, the alternative is noted.</p>' +
+        '<section class="card table-card"><h3>Enchants by slot</h3><p>Exactly what MythicSim’s 16 Dec BiS pages list for the simulated builds. Where a list differs by spec, the alternative is noted.</p>' +
           '<div class="table-scroll"><table class="data-table enchant-table"><thead><tr><th>Slot</th><th>Enchant</th><th>Alternative / notes</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
           '<div class="extras-note">' + esc(E.note) + '</div>' +
         '</section>' +
-        '<section class="card table-card"><h3>Consumables &amp; poisons</h3><p>What the sims and guides assume for a raid night.</p><div class="cons-list">' + cons + '</div>' +
-          '<div class="extras-note">' + esc(C.note) + '</div>' +
+        '<section class="card table-card"><h3>What the reference sim uses</h3><p>The full consumable loadout behind MythicSim’s reference sims — what a “fully buffed” raid night looks like.</p>' +
+          '<div class="cons-list">' +
+            '<div class="cons-item"><div class="ci-kind">Flask</div><div><b>' + esc(refC.flask) + '</b><span>Rogue sim default. In Hyjal the Tier 1 BiS sims swap to Flask of Natural Precision (+30 Sta, 2% less dodge/parry in Hyjal zones).</span></div></div>' +
+            '<div class="cons-item"><div class="ci-kind">Elixirs</div><div><b>' + esc(refC.battle) + ' · ' + esc(refC.spellPower) + ' · ' + esc(refC.school) + ' · ' + esc(refC.strength) + ' · ' + esc(refC.attackPower) + '</b><span>Battle, spell power, school and strength elixir slots — one elixir per slot — plus the Blasted Lands buff ' + esc(refC.blastedLands) + '.</span></div></div>' +
+            '<div class="cons-item"><div class="ci-kind">Food &amp; potion</div><div><b>' + esc(refC.food) + ' · ' + esc(refC.extraFood) + ' · ' + esc(refC.potion) + ' · ' + esc(refC.tea) + '</b><span>Well-fed food, extra food buff, DPS potion on cooldown and Thistle Tea for an Energy refill.</span></div></div>' +
+            '<div class="cons-item"><div class="ci-kind">Weapons</div><div><b>' + esc(refC.weapons) + '</b><span>Poison in each hand plus Shadow Oil for the weapon-oil slot.</span></div></div>' +
+            '<div class="cons-item"><div class="ci-kind">Explosives</div><div><b>' + esc(refC.explosives) + '</b><span>Engineering damage on cooldown (Goblin Sapper Charge, Dense Dynamite).</span></div></div>' +
+          '</div>' +
           '<div class="extras-note"><b>Gnome burst window:</b> pool Energy with Expansive Mind (105 max), then fire Eureka! together with Adrenaline Rush / Blade Flurry, Blackhand’s Breadth and a Major Frenzy Potion.</div>' +
         '</section>' +
-      '</div>';
+      '</div>' +
+      '<section class="card table-card" style="margin-top:16px"><h3>Best consumable per slot — by spec</h3><p>MythicSim’s 17 Dec 2026 ranking (engine cda33ed, 10,000 iterations, 5-minute boss fight): every slot’s best choice and its gain over using nothing in that slot. The Quick reference section has the same table on each spec card.</p><div class="cons-specs">' + consSpecs + '</div><div class="extras-note">' + esc(C.note) + '</div></section>';
   }
 
   /* ------------------------------------------------------------------ sources, changelog, FAQ */
   var FAQ = [
+    ['What changed in the 16–17 December update?', 'MythicSim re-ran its BiS sims on <b>16 Dec</b> (engine 9ba158bdd). Subtlety and Assassination Tier 1 are now <b>12-slot raid sets</b> built around Thaloruun, Crown of the Wild King and the Grimstitch set — <b>Subtlety 1,235 DPS (+4.3%)</b> and <b>Assassination 1,166 DPS (+4.1%)</b>. Pre-raid lists are unchanged in items; the pre-raid DPS numbers are now Combat 1,094, Assassination 1,124 and Subtlety 1,187. MythicSim’s Combat pages have <b>no Tier 1 BiS list</b> (“no matching result” for the reference build), so the Combat Tier 1 tab is built from the raid build on MythicSim’s DPS tier list (13 raid slots, 1,166 DPS) with ConquestCapped’s hit-capped picks in the alternatives. The same update buffed the Grimstitch pieces to ilvl 70–72 and changed a number of item stats and drop chances — those are re-read from the 17 Dec Wowhead Forever tooltips. We also added the <a href="#quickref">Quick reference</a> section: per-spec talents, hit caps, stat priority and consumes.'],
     ['Is this page for my character?', 'Yes — it is written for a level 60 <b>Gnome Rogue on Alliance</b> in WoW Forever patch 1.60.1. All three specs are covered. Horde-only alternatives (for example the Revantusk trinket or Defilers cloak) are hidden by default; flip “Show Horde-only alternatives” in the gear explorer to see them. Alliance-only items are tagged and shown.'],
     ['Which list should I actually follow?', '<b>Fresh 60 with little gold:</b> start with the <a href="#gear" data-action="open-goal" data-spec="combat" data-goal="budget">Combat Budget Pre-Raid</a> list (Teddys) or the <a href="#gear" data-action="open-goal" data-spec="subtlety" data-goal="budget">Subtlety Budget Pre-Raid</a> list (Teddys’ budget strategy with daggers, simmed by us), then step into the Tier 1 list as raid pieces drop. <b>Pure sim ceiling and willing to farm rare drops:</b> the MythicSim Tier 1 / pre-raid lists. <b>Hit-capped, more realistic Combat raid set:</b> the ConquestCapped swaps in Combat Tier 1’s alternatives (16.8% total hit). Assassination only has MythicSim lists so far; Subtlety has MythicSim’s Tier 1 and pre-raid lists (simmed on a Skyborne, not a Gnome) plus the budget list.'],
     ['Why do MythicSim, ConquestCapped and Teddys disagree?', 'They answer different questions. <b>MythicSim</b> simulates raw single-target DPS and lets rare raid drops win. <b>ConquestCapped</b> builds around the hit cap and avoids Onyxia/farming where it can, publishing no DPS number. <b>Teddys</b> minimises gold, time and RNG — guaranteed badge gear, solo-farmable drops, no Darkmantle, no AV Exalted. This page folds all three into one list per spec and goal: the base is the sim best-in-slot, and the other guides’ picks appear in each slot’s <b>alternatives</b> with a blue tag (Budget, CC hit-cap, CC all-out, CC no-gold) so you can see exactly where they diverge.'],
     ['What is Artisan’s Tier and do I need the Rousing Seed Pod?', 'Crafted Grimstitch pieces are BoE and carry <b>Unique-Equipped: Artisan’s Tier (1)</b> — you can wear only one crafted piece at a time. The <b>Rousing Seed Pod</b> (item 274379, 10g, Revered with Guardians of Hyjal, sold by Rhylin Stonethorn at 70.6, 51.2 on Mount Hyjal) raises the limit to 2. ConquestCapped’s 5-piece hit-capped build uses two crafts (Gloves + Pants), so it assumes the Seed Pod; without it, wear crafted Pants + Darkmantle Grips. Try it in the <a href="#tier-set">set planner</a>.'],
-    ['Where do Grimstitch gloves and legs come from?', '<b>Crafted Leatherworking only</b>, as of 15 Dec 2026. A token version exists in the item data (Gloves 280875, Legs 280872), but no open boss drops a hands or legs Sentinel token yet. Patterns are sold by <b>Aisarra Nightmeadow</b> (71, 51.2) on Mount Hyjal and crafted at the <b>Sewing Machine</b> at the Hyjal camp. The Pants pattern needs Friendly with Guardians of Hyjal plus the “Friendly Advice” quest; the other patterns need more reputation and the matching Leatherworking specialization.'],
-    ['Is Felstriker worth farming?', 'Only as a lottery ticket. It is a 1.2–1.6% drop from Warchief Rend Blackhand in Upper Blackrock Spire and MythicSim’s assumed main hand for Assassination and Subtlety (pre-raid and Tier 1). Teddys skips it: his all-out set loses only ≈30 DPS once Felstriker is removed (≈877–880 vs 897), and the Combat budget set sits at 851. In our Subtlety budget sims it is the single biggest upgrade: swapping Barman Shanker for Felstriker (with Distracting Dagger kept) moves the budget list from 1,079 to ≈1,144 DPS (+6.0%). Still a ~1.6% drop — use Barman Shanker, Heartseeker or Alcor’s Sunrazor until it shows up.'],
-    ['Where do the Subtlety budget list and its numbers come from?', 'We took the gear choices of Teddys’ budget video (Shadowcraft 5pc, Devilsaur 2pc, badge gear, Mark of Fordring, a solo-farmable ring, Blackhand’s Breadth + Heart of Wyrmthalak, Bloodseeker) and gave the list Subtlety’s daggers: Barman Shanker + Distracting Dagger. We then ran MythicSim’s open-source engine (forever-engine commit <code>f12f3f66c</code> — the revision the 15 Dec BiS pages cite) with the Skyborne (High Order) Hemorrhage reference profile: 12/8/31 talents, the standard pre-raid fight, no raid buffs beyond the reference setup, 10,000 iterations. The same profile reproduces the published Subtlety pre-raid BiS at 1,183.8 DPS (published: 1,183), which is how we checked the setup. Result: the budget list sims <b>1,079 DPS</b> — 8.9% behind the 1,183 pre-raid BiS. Heartseeker + Distracting Dagger is the best budget combo (+1.6%, 1,096), Shanker + Skilled Fighting Blade −1.1%, Shanker + Bonescraper −0.5%. Every alternative in that list is its own one-item sim; note that swapping a single Shadowcraft piece for a Darkmantle or Dawn Armor piece loses DPS because it breaks the 5pc bonus — those upgrades only work as a full set swap.'],
-    ['What did Simonize’s rogue sheet change?', 'It is an independent wowsims.com/forever sheet at 124 buffs (Rogue Discord), so we added it as a cross-check — not as gospel. <b>Where it agrees:</b> its top armor setups match ours for all three specs, Subtlety off hand is Distracting Dagger, Heart of Wyrmthalak + Maelstrom are the top trinkets, and its ring/cloak/amulet/ranged ordering matches. <b>Where it differs:</b> it ranks Persuader just ahead of Felstriker for Subtlety main hand; our runs on the MythicSim engine keep Felstriker #1 on the pre-raid BiS set (Persuader −3.72%, matching MythicSim’s −3.75%) but agree with Simonize on the <i>budget</i> set, where Heartseeker, Persuader and Teebu’s beat Barman Shanker by +1.6% and Ironfoe by +2.0% — those are now weapon combos. It also flagged trinkets we had not covered: Highborne Research Tablet (Alliance quest), Bolt’s Charged Eyeball (The Shaper’s Terrace), Seal of the Dawn (Undead only), Flamebreak Talisman and Molten Heart of the Mountain — now in the trinket cards and Trinket 2 alternatives. Our budget sims confirmed Bolt’s Eyeball (+0.45%) and Highborne Tablet (+0.37%) beat Blackhand’s Breadth. Finally, its Shadowcraft Belt + Dawn Armor budget variant sims +0.42% for us (sheet: +0.41%) — listed as a Waist alternative, but Dawn Armor costs ≈300g. Full tables are in <a href="#dps">DPS &amp; stats → Simonize’s rogue sheet</a>.'],
+    ['Where do Grimstitch gloves and legs come from?', 'The 16 Dec item update raised the Grimstitch pieces to <b>ilvl 70–72</b>, and the 16 Dec Tier 1 lists now wear the token versions of the Gloves (280875) and Pants (280872) — but <b>no boss dropping those two tokens is recorded on Wowhead yet</b>. Until one opens, the <b>BoE crafted versions</b> (Gloves 273929, Pants 273928, ilvl 60) are the obtainable stand-in and count toward the set. Patterns are sold by <b>Aisarra Nightmeadow</b> (71, 51.2) on Mount Hyjal and crafted at the <b>Sewing Machine</b> at the Hyjal camp. The Pants pattern needs Friendly with Guardians of Hyjal plus the “Friendly Advice” quest; the other patterns need more reputation and the matching Leatherworking specialization.'],
+    ['Is Felstriker worth farming?', 'Only as a lottery ticket. It is a 1.62% drop on Wowhead (1.2% per ConquestCapped) from Warchief Rend Blackhand in Upper Blackrock Spire and MythicSim’s assumed main hand for Assassination and Subtlety (pre-raid and Tier 1). Teddys skips it: his all-out set loses only ≈30 DPS once Felstriker is removed (≈877–880 vs 897), and the Combat budget set sits at 851. In our Subtlety budget sims it is the single biggest upgrade: swapping Barman Shanker for Felstriker (with Distracting Dagger kept) moves the budget list from 1,079 to ≈1,144 DPS (+6.0%). Still a 1.62% drop — use Barman Shanker, Heartseeker or Alcor’s Sunrazor until it shows up.'],
+    ['Where do the Subtlety budget list and its numbers come from?', 'We took the gear choices of Teddys’ budget video (Shadowcraft 5pc, Devilsaur 2pc, badge gear, Mark of Fordring, a solo-farmable ring, Blackhand’s Breadth + Heart of Wyrmthalak, Bloodseeker) and gave the list Subtlety’s daggers: Barman Shanker + Distracting Dagger. We then ran MythicSim’s open-source engine (forever-engine commit <code>9ba158bdd</code> — the revision the 16 Dec BiS pages cite; re-run on 17 Dec, results identical to our earlier f12f3f66c runs) with the Skyborne (High Order) Hemorrhage reference profile: 12/8/31 talents, the standard pre-raid fight, no raid buffs beyond the reference setup, 10,000 iterations. The same profile reproduces the published Subtlety pre-raid BiS at 1,183.8 DPS (the 16 Dec Tier 1 comparison baseline is 1,183; its standalone pre-raid sim is 1,187), which is how we checked the setup. Result: the budget list sims <b>1,079 DPS</b> — 8.9% behind the 1,183 pre-raid BiS. Heartseeker + Distracting Dagger is the best budget combo (+1.6%, 1,096), Shanker + Skilled Fighting Blade −1.1%, Shanker + Bonescraper −0.5%. Every alternative in that list is its own one-item sim; note that swapping a single Shadowcraft piece for a Darkmantle or Dawn Armor piece loses DPS because it breaks the 5pc bonus — those upgrades only work as a full set swap.'],
+    ['What did Simonize’s rogue sheet change?', 'It is an independent wowsims.com/forever sheet at 124 buffs (Rogue Discord), so we added it as a cross-check — not as gospel. <b>Where it agrees:</b> its top armor setups match ours for all three specs, Subtlety off hand is Distracting Dagger, Heart of Wyrmthalak + Maelstrom are the top trinkets, and its ring/cloak/amulet/ranged ordering matches. <b>Where it differs:</b> it ranks Persuader just ahead of Felstriker for Subtlety main hand; our runs on the MythicSim engine keep Felstriker #1 on the pre-raid BiS set (Persuader −3.72% in our check; MythicSim’s 16 Dec list has Persuader at −2.99% and Teebu’s at −2.90%) but agree with Simonize on the <i>budget</i> set, where Heartseeker, Persuader and Teebu’s beat Barman Shanker by +1.6% and Ironfoe by +2.0% — those are now weapon combos. It also flagged trinkets we had not covered: Highborne Research Tablet (Alliance quest), Bolt’s Charged Eyeball (The Shaper’s Terrace), Seal of the Dawn (Undead only), Flamebreak Talisman and Molten Heart of the Mountain — now in the trinket cards and Trinket 2 alternatives. Our budget sims confirmed Bolt’s Eyeball (+0.45%) and Highborne Tablet (+0.37%) beat Blackhand’s Breadth. Finally, its Shadowcraft Belt + Dawn Armor budget variant sims +0.42% for us (sheet: +0.41%) — listed as a Waist alternative, but Dawn Armor costs ≈300g. Full tables are in <a href="#dps">DPS &amp; stats → Simonize’s rogue sheet</a>.'],
     ['Do I need AV Exalted, Darkmantle or Devilsaur?', '<b>Not with the budget path.</b> Don Julio’s Band needs Exalted with Stormpike Guard in Alterac Valley (Teddys calls it a 10–20 hour grind), the Darkmantle Tier 0.5 questline costs roughly 700–800g+, and the Devilsaur pair is about 50g on an Alliance PvP realm per Teddys. Budget uses badge gear (250 Tarnished Undermine Reals for cloak + ring + belt), a solo-farmable Blackstone Ring, Shadowcraft 5pc and the Devilsaur pair — no Darkmantle, no Dawn Armor, no AV.'],
     ['What are Tarnished Undermine Reals and Pix Xizzix?', 'Badges from WoW Forever content, spent at <b>Pix Xizzix</b> in Stranglethorn Vale. Howler’s Furs (cloak) and Cutthroat’s Signet (ring) cost 75 each, Assassin’s Waistguard (belt) 100, and the Adaptive Combat Assistant trinket 125.'],
     ['Is Molten Core out? Where is Tier 2?', 'No. Phase 1 (opened 9 Dec 2026) has Barrow Deeps, Hyjal Summit and Onyxia’s Lair. Onyxia drops <b>Tier 1 helm tokens</b> instead of Tier 2 helms, and Molten Core is not part of this tier. The roadmap has a legendary Taldramir questline plus two raids and two dungeons in spring 2027, with more in summer.'],
     ['Why don’t the hit totals always match the guides?', 'MythicSim does not publish hit totals, so the explorer adds up the “Improves your chance to hit by X%” lines on each listed item’s tooltip and adds set bonuses (Grimstitch 2pc +1%, Devilsaur 2pc +2%). Teddys says “we’re already at 11% hit” in the video; the tooltip sum on his list is 5.3% + 2% Devilsaur = 7.3%, or 10.3% with Precision 3/3. Both are shown so you can judge for yourself.'],
     ['How do the checklists work?', 'Every list has its own checklist stored in your browser’s <code>localStorage</code> (keys starting <code>wfrogue.check.</code>). Nothing leaves your device. Marks survive reloads in the same browser; <b>Reset checklist</b> clears the current list. If your browser blocks storage on <code>file://</code>, the checkboxes still work for the session.'],
-    ['Are drop rates and token sources final?', 'No. Drop percentages on Wowhead Forever tooltips sometimes differ from guide figures (Vis’kag: 1.38% vs 4%; Onyxia items differ across trackers), and some sources are not yet recorded — the Grimstitch chest token from The Wild King and several drops MythicSim flags as “drop unconfirmed”. Patch 1.60.1 was six days into Tier 1 when this page was built — re-check before committing to a long farm.']
+    ['Are drop rates and token sources final?', 'No. Drop rates on Wowhead Forever tooltips moved with the 16 Dec data update, and every rate chip on this page is read from the fresh 17 Dec tooltip snapshot (for example Deathbringer is now 4.62% on the tooltip, Ironfoe 0.98%, Barman Shanker 23.83%, while ConquestCapped still lists its own older figures). Some sources are still unrecorded — the Grimstitch chest/gloves/legs tokens, and a few drops MythicSim flags as “drop unconfirmed”. Re-check before committing to a long farm.'],
   ];
   function renderSources() {
     var srcs = D.sources.map(function (s, i) {
@@ -1278,7 +1370,7 @@
           if (a) a.classList.add('active');
         });
       }, { rootMargin: '-38% 0px -55% 0px', threshold: 0 });
-      ['gear', 'tier-set', 'raids', 'dps', 'extras', 'sources'].forEach(function (id) {
+      ['gear', 'quickref', 'tier-set', 'raids', 'dps', 'extras', 'sources'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) spy.observe(el);
       });
@@ -1291,6 +1383,7 @@
     renderExplorer();
     renderTierSet();
     renderRaids();
+    renderQuickref();
     renderDps();
     renderStats();
     renderExtras();
