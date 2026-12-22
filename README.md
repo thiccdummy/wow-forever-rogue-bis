@@ -8,7 +8,7 @@ Open `index.html` in a browser — no build step, no dependencies, works offline
 
 - **Spec tabs:** Combat, Assassination, Subtlety.
 - **Goals:** Tier 1 Raid, Pre-Raid, and a low-effort **Budget Pre-Raid list for every spec**:
-  - **Combat budget** — Teddys’ Shadowcraft 5pc + Devilsaur 2pc plan (~851 DPS on his profile); Dal’Rend’s swords or daggers.
+  - **Combat budget** — Teddys’ Shadowcraft 5pc + Devilsaur 2pc plan (~851 DPS on his profile, swords or daggers). Our 50,000-iteration engine check on the same list (Combat fixture, Gnome) disagrees on daggers: Dal’Rend’s swords 980.5 DPS vs 924.9 for Shanker + Distracting (−5.7%) — use swords for Combat.
   - **Assassination budget (new 22 Dec)** — Teddys’ plan with daggers, simmed by us on the MythicSim engine with the Gnome 31/20/0 Mutilate profile (50,000 iterations, 95% CI ≈ ±0.4–0.5 DPS): 1,009 DPS base; Alcor’s Sunrazor +1.67%, Heartseeker +1.47%, Bonescraper +1.26%, Felstriker +6.85%. Every slot is a real one-item sim, with alternatives; deltas under ~1 DPS are marked as noise.
   - **Subtlety budget** — same plan with Subtlety’s 12/8/31 Hemorrhage build (1,078 DPS base, 50,000 iterations). Updated 22 Dec for Teddys’ 16 Dec Death Mark guide and our sims: Barman Shanker is a placeholder; Heartseeker / Persuader / Teebu’s + Distracting sim 1,096 (+1.61–1.66%), Ironfoe 1,100 (+1.96%), Felstriker 1,145 (+6.14%); Sword of Zeal (+0.32%) and Dal’Rend’s pair (−0.13%) are the zero-gold slow-weapon options. Deltas under ~1 DPS are noise.
 - **Tier 1 / Pre-Raid:** MythicSim’s 16 Dec sims (Subtlety 1,235, Assassination 1,166, Combat tier-list 1,166; pre-raid 1,187 / 1,124 / 1,094). MythicSim refreshed its pages again on 22 Dec — noted in the changelog; these tables remain the 16–17 Dec snapshot.
@@ -41,7 +41,7 @@ One card per spec, with a spec switcher: priority list top to bottom, opener and
 - **Teddys** — [“Comprehensive Assassination Rogue PvE Guide – WoW Forever”](https://youtu.be/HNwnul9sLJ0) — Mutilate rotation and priorities
 - **MrBruenj** — [“WoW Forever Rogue Raid Guide: Builds, Rotation, Consumeables & BiS Gear”](https://youtu.be/C3CtkgQ1m8s) (18 Dec 2026) — raid spec picks and poisons
 - **NeverFF** — [WoW Forever rogue spec guides](https://www.neverff.com/wow-forever/specs/rogue) (updated 22 Dec 2026) — rotation cross-checks
-- **MythicSim forever-engine** (open source, MIT) — [sage3648/mythicsim-forever-engine](https://github.com/sage3648/mythicsim-forever-engine) commit `9ba158bdd`, including its rotation APLs; used for our Assassination and Subtlety budget sims (50,000 iterations, 95% CI ≈ ±0.4–0.5 DPS, re-checked on a second independent 50,000-iteration seed — every key weapon combo matched within 0.08 DPS)
+- **MythicSim forever-engine** (open source, MIT) — [sage3648/mythicsim-forever-engine](https://github.com/sage3648/mythicsim-forever-engine) commit `9ba158bdd`, including its rotation APLs; used for our Subtlety, Assassination and Combat budget checks (50,000 iterations, 95% CI ≈ ±0.4–0.5 DPS, re-checked on a second independent 50,000-iteration seed — every key weapon combo matched within 0.08 DPS)
 - **MythicSim** — WoW Forever Rogue BiS pages (simmed 16 Dec 2026; refreshed 22 Dec 2026), tier list, stat priority, consumables
 - **ConquestCapped** — Combat Rogue BiS, raids overview, Tier set, tokens, raid guides (13–15 Dec 2026)
 - **Teddys** — [“Rogue Budget Pre-Raid BiS in WoW Forever”](https://youtu.be/91bgS6FpYCU) (budget plan)
