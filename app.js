@@ -64,6 +64,7 @@
   var state = {
     spec: 'combat',
     goal: 't1',
+    movesSpec: 'subtlety',
     combo: storeGet('combo', {}) || {},
     horde: storeGet('horde', false) === true,
     openAlts: {},
@@ -1049,6 +1050,80 @@
       '<div class="trinket-grid">' + trinkets + '</div>';
   }
 
+  /* ------------------------------------------------------------------ rotation / best moves */
+  function renderMoves() {
+    var host = document.getElementById('moves-content');
+    var R = D.rotation;
+    if (!host || !R) return;
+    var SPECS = ['combat', 'assassination', 'subtlety'];
+    var COUNT = { combat: 'Sinister Strike', assassination: 'Mutilate', subtlety: 'Death Mark' };
+    if (SPECS.indexOf(state.movesSpec) === -1) state.movesSpec = 'subtlety';
+    var sp = state.movesSpec;
+    var x = R.specs[sp];
+
+    var tabs = SPECS.map(function (k) {
+      var info = R.specs[k];
+      var on = k === sp;
+      return '<button class="spec-tab' + (on ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-action="moves-spec" data-spec="' + k + '" style="--rgb:' + info.rgb + '">' +
+        '<span class="spec-glyph">' + svg(info.icon) + '</span>' +
+        '<span><b>' + esc(info.name) + '</b><small>' + esc(info.talents) + ' · ' + esc(info.style.split(' · ')[0]) + '</small></span>' +
+        '<span class="spec-count">' + esc(COUNT[k]) + '</span>' +
+      '</button>';
+    }).join('');
+
+    function phaseHTML(ph) {
+      var steps = ph.steps.map(function (s, i) {
+        return (i ? '<span class="mv-arrow" aria-hidden="true">→</span>' : '') +
+          '<span class="mv-step">' + esc(s.move) + (s.note ? '<small>' + esc(s.note) + '</small>' : '') + '</span>';
+      }).join('');
+      return '<div class="mv-phase"><span class="mv-phase-label">' + esc(ph.label) + '</span><div class="mv-chain">' + steps + '</div></div>';
+    }
+
+    var pr = x.priority.map(function (p, i) {
+      return '<li' + (p.tone === 'key' ? ' class="key"' : '') + '><span class="mv-num">' + (i + 1) + '</span><div><b class="mv-move">' + esc(p.move) + '</b><span class="mv-rule">' + esc(p.rule) + '</span></div></li>';
+    }).join('');
+    var phases = x.phases.map(phaseHTML).join('');
+    var cds = x.cooldowns.map(function (c) {
+      return '<div class="mv-cd"><b>' + esc(c.move) + '</b><span>' + esc(c.rule) + '</span></div>';
+    }).join('');
+    var tips = x.tips.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    var b = x.budget;
+    var wp = b.weapons.map(function (w) {
+      var base = w.tag === 'base' || w.tag === 'default' || w.tag === 'base · placeholder';
+      return '<div class="mv-weapon' + (base ? ' base' : '') + '"><span class="mv-w-name">' + esc(w.label) + '</span>' +
+        '<span class="mv-w-meta"><b>' + esc(w.dps) + ' DPS</b><i>' + esc(w.tag) + '</i></span>' +
+        '<span class="mv-w-note">' + esc(w.note) + '</span></div>';
+    }).join('');
+    var callout = x.callout ? '<div class="mv-callout">' + svg('info') + '<span>' + esc(x.callout) + '</span></div>' : '';
+
+    host.innerHTML =
+      '<div class="spec-tabs mv-tabs" role="tablist" aria-label="Pick a spec">' + tabs + '</div>' +
+      '<article class="card mv-card" style="--rgb:' + x.rgb + '" role="tabpanel">' +
+        '<header class="mv-head"><span class="mv-glyph">' + svg(x.icon) + '</span><div><h3>' + esc(x.name) + ' <small>' + esc(x.talents) + '</small></h3><p>' + esc(x.style) + '</p></div></header>' +
+        '<p class="mv-tldr">' + esc(x.tldr) + '</p>' +
+        '<div class="mv-body">' +
+          '<div class="mv-main">' +
+            '<div class="mv-block"><h4>Priority <small>top to bottom — first line that applies wins</small></h4><ol class="mv-priority">' + pr + '</ol></div>' +
+            '<div class="mv-block"><h4>Openers &amp; loops</h4>' + phases + '</div>' +
+            '<div class="mv-block"><h4>Cooldowns &amp; utility</h4><div class="mv-cds">' + cds + '</div></div>' +
+          '</div>' +
+          '<aside class="mv-side">' +
+            callout +
+            '<div class="mv-budget"><div class="mv-budget-head"><h4>Budget option <small>' + esc(b.head) + '</small></h4>' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-action="open-goal" data-spec="' + sp + '" data-goal="' + esc(b.goal) + '">Open ' + esc(x.name) + ' → Budget</button></div>' +
+              '<p class="mv-budget-gear">' + esc(b.gear) + '</p>' +
+              '<div class="mv-weapons">' + wp + '</div>' +
+              '<p class="mv-budget-rot"><b>What changes in the rotation:</b> ' + esc(b.rotation) + '</p>' +
+              '<p class="mv-budget-note">' + esc(b.note) + '</p>' +
+            '</div>' +
+            '<div class="mv-block"><h4>Notes from the guides</h4><ul class="mv-tips">' + tips + '</ul></div>' +
+            '<p class="mv-source">' + esc(x.source) + '</p>' +
+          '</aside>' +
+        '</div>' +
+      '</article>' +
+      '<p class="note" style="margin-top:14px">DPS in each budget option belongs to the simulator profile named in the card — compare it only inside that profile. Priority lists are cross-checked against MythicSim’s reference APLs (combat_sinister_strike, forever_mutilate, forever_hemorrhage), Teddys’ 16 Dec Subtlety Death Mark guide, NeverFF’s 22 Dec spec guides and MrBruenj’s 18 Dec raid guide.</p>';
+  }
+
   /* ------------------------------------------------------------------ quick reference */
   function renderQuickref() {
     var host = document.getElementById('quickref-content');
@@ -1097,8 +1172,18 @@
         return '<div class="qr-cons-row"><span class="sl">' + esc(c.slot) + '</span><span class="bs"><b>' + esc(c.name) + '</b> <i>' + esc(c.note) + '</i>' + (alt ? ' <small>alt: ' + esc(alt.name) + ' ' + esc(alt.delta) + '</small>' : '') + '</span><span class="ov">' + esc(c.over) + '</span></div>';
       }).join('');
 
+      /* best moves at a glance */
+      var rot = D.rotation && D.rotation.specs[sp];
+      var movesHTML = '';
+      if (rot) {
+        movesHTML = '<div class="qr-block qr-moves"><h4>Best moves <small>priority order · full detail in Rotation</small></h4><ol class="qr-move-list">' +
+          rot.quick.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+          '<a class="qr-move-link" href="#moves">Open the full rotation ' + svg('arrow') + '</a></div>';
+      }
+
       return '<article class="card qr-card" style="--rgb:' + SPEC_RGB[sp] + '">' +
         '<header class="qr-head"><span class="qr-glyph">' + svg(SPEC_ICON[sp]) + '</span><div class="qr-title"><h3>' + esc(info.name) + ' <small>' + esc(info.talents) + '</small></h3><p>' + esc(ep.build) + ' · reference race: ' + esc(info.race) + '</p></div></header>' +
+        movesHTML +
         '<div class="qr-block qr-talents"><h4>Highest-DPS talents <small>' + esc(info.talents) + ' · ' + esc(info.talentsString) + '</small></h4><div class="qr-trees">' + trees + '</div></div>' +
         '<div class="qr-block qr-hit"><h4>Hit cap <small>8% specials (80 rating) · 27% white DW (270) · 6.5% expertise (65)</small></h4><div class="qr-hits">' + hitRows + '</div></div>' +
         '<div class="qr-block qr-ep"><h4>Stat priority <small>EP · Attack Power = 1</small></h4><p class="qr-order">' + esc(ep.order) + '</p>' + epRows + '<p class="qr-small">Weapon damage: <b>' + Number(ep.weaponDamage).toFixed(2) + '</b> EP per point</p></div>' +
@@ -1230,14 +1315,18 @@
 
   /* ------------------------------------------------------------------ sources, changelog, FAQ */
   var FAQ = [
+    ['What changed in the 22 December update?', 'Added the <a href="#moves">Rotation (Best moves)</a> section: priority lists, openers, cooldown rules, tips and a budget option for every spec. <b>Subtlety</b> follows Teddys’ 16 Dec Death Mark guide — 3/3 Improved Slice &amp; Dice over Lethality, Death Mark on cooldown, SnD only when it is free, Vanish held for Garrote, and a slow main hand over daggers. <b>Assassination</b> now has a <b>Budget Pre-Raid tab</b>, simmed on the MythicSim engine with the Gnome 31/20/0 Mutilate profile (1,010 DPS base; Alcor’s Sunrazor +1.58%, Heartseeker +1.39%, Bonescraper +1.19%, Felstriker +6.73%). The <b>Subtlety budget</b> notes now say the same as the video: Barman Shanker is a placeholder — Heartseeker / Persuader / Teebu’s sim +1.58% over it, Ironfoe +1.95%, Felstriker +6.02%; Sword of Zeal and Dal’Rend’s pair were added as zero-gold slow-weapon combos.'],
+    ['How do I play each spec? What are the best moves?', 'The <a href="#moves">Rotation</a> section has one card per spec. <b>Combat:</b> keep Slice &amp; Dice up, Shank on cooldown, Sinister Strike → Eviscerate at 4–5 CP, Blade Flurry on 2+ targets. <b>Assassination:</b> Mutilate → Slice &amp; Dice opener, Shank on cooldown, Mutilate → Eviscerate at 4–5 CP, Cold Blood with a 5-CP Eviscerate — no stealth and no bleeds in the reference rotation. <b>Subtlety:</b> Death Mark on cooldown, Garrote and Rupture rolling, Hemorrhage to build, Shank on cooldown, and Slice &amp; Dice only when it is free (Thistle Tea in the second Death Mark window, 2+ Darkmantle procs, a dying target). Each card also lists that spec’s budget option and what changes with budget gear.'],
+    ['I just got Barman Shanker — why does Subtlety now say to drop daggers?', 'Because Hemo scales with <b>weapon damage</b>, not weapon DPS. A dagger gets 210% Hemo and a non-dagger 145%, but 210% of a dagger’s small damage is still less than 145% of a 2.8–2.9 speed weapon. Windfury and SnD also feed off main-hand damage, and the recent patch gave both weapon types the same +45% — which helps big slow weapons more. On the budget armor our sims have Barman Shanker at 1,079 DPS, Heartseeker / Persuader / Teebu’s at 1,096 (+1.58%), Ironfoe at 1,100 (+1.95%) and Felstriker at 1,144 (+6.02%). Shanker is still a perfectly fine zero-gold placeholder — and a genuinely good Assassination budget weapon, where Mutilate needs daggers in both hands. See the Subtlety budget card in <a href="#moves">Rotation</a>.'],
+    ['Is there a budget list for Assassination now?', 'Yes — the <a href="#gear" data-action="open-goal" data-spec="assassination" data-goal="budget">Assassination Budget Pre-Raid</a> tab. It is Teddys’ low-effort plan (Shadowcraft 5pc + Devilsaur 2pc, badge gear, Mark of Fordring, Blackhand’s Breadth + Heart of Wyrmthalak, Bloodseeker) with daggers, simmed by us on the MythicSim engine with the Gnome 31/20/0 Mutilate profile at 10,000 iterations. Base 1,010 DPS; Alcor’s Sunrazor +1.58%, Heartseeker +1.39%, Bonescraper +1.19%, Felstriker +6.73%. The same profile checks at 1,137 DPS against MythicSim’s published pre-raid 1,135 (22 Dec).'],
     ['What changed in the 16–17 December update?', 'MythicSim re-ran its BiS sims on <b>16 Dec</b> (engine 9ba158bdd). Subtlety and Assassination Tier 1 are now <b>12-slot raid sets</b> built around Thaloruun, Crown of the Wild King and the Grimstitch set — <b>Subtlety 1,235 DPS (+4.3%)</b> and <b>Assassination 1,166 DPS (+4.1%)</b>. Pre-raid lists are unchanged in items; the pre-raid DPS numbers are now Combat 1,094, Assassination 1,124 and Subtlety 1,187. MythicSim’s Combat pages have <b>no Tier 1 BiS list</b> (“no matching result” for the reference build), so the Combat Tier 1 tab is built from the raid build on MythicSim’s DPS tier list (13 raid slots, 1,166 DPS) with ConquestCapped’s hit-capped picks in the alternatives. The same update buffed the Grimstitch pieces to ilvl 70–72 and changed a number of item stats and drop chances — those are re-read from the 17 Dec Wowhead Forever tooltips. We also added the <a href="#quickref">Quick reference</a> section: per-spec talents, hit caps, stat priority and consumes.'],
     ['Is this page for my character?', 'Yes — it is written for a level 60 <b>Gnome Rogue on Alliance</b> in WoW Forever patch 1.60.1. All three specs are covered. Horde-only alternatives (for example the Revantusk trinket or Defilers cloak) are hidden by default; flip “Show Horde-only alternatives” in the gear explorer to see them. Alliance-only items are tagged and shown.'],
-    ['Which list should I actually follow?', '<b>Fresh 60 with little gold:</b> start with the <a href="#gear" data-action="open-goal" data-spec="combat" data-goal="budget">Combat Budget Pre-Raid</a> list (Teddys) or the <a href="#gear" data-action="open-goal" data-spec="subtlety" data-goal="budget">Subtlety Budget Pre-Raid</a> list (Teddys’ budget strategy with daggers, simmed by us), then step into the Tier 1 list as raid pieces drop. <b>Pure sim ceiling and willing to farm rare drops:</b> the MythicSim Tier 1 / pre-raid lists. <b>Hit-capped, more realistic Combat raid set:</b> the ConquestCapped swaps in Combat Tier 1’s alternatives (16.8% total hit). Assassination only has MythicSim lists so far; Subtlety has MythicSim’s Tier 1 and pre-raid lists (simmed on a Skyborne, not a Gnome) plus the budget list.'],
+    ['Which list should I actually follow?', '<b>Fresh 60 with little gold:</b> every spec now has a budget path — <a href="#gear" data-action="open-goal" data-spec="combat" data-goal="budget">Combat Budget Pre-Raid</a> (Teddys, 851 DPS on his profile), <a href="#gear" data-action="open-goal" data-spec="assassination" data-goal="budget">Assassination Budget Pre-Raid</a> (1,010 DPS, simmed by us) or <a href="#gear" data-action="open-goal" data-spec="subtlety" data-goal="budget">Subtlety Budget Pre-Raid</a> (1,079 DPS, simmed by us — then swap off Barman Shanker as soon as a slow main hand is affordable). Step into pre-raid BiS, then the Tier 1 list as raid pieces drop. <b>Pure sim ceiling and willing to farm rare drops:</b> the MythicSim Tier 1 / pre-raid lists. <b>Hit-capped, more realistic Combat raid set:</b> the ConquestCapped swaps in Combat Tier 1’s alternatives (16.8% total hit). <b>Best single-target spec on the sims:</b> Subtlety Death Mark (simmed on a Skyborne, not a Gnome — treat it as an upper bound).'],
     ['Why do MythicSim, ConquestCapped and Teddys disagree?', 'They answer different questions. <b>MythicSim</b> simulates raw single-target DPS and lets rare raid drops win. <b>ConquestCapped</b> builds around the hit cap and avoids Onyxia/farming where it can, publishing no DPS number. <b>Teddys</b> minimises gold, time and RNG — guaranteed badge gear, solo-farmable drops, no Darkmantle, no AV Exalted. This page folds all three into one list per spec and goal: the base is the sim best-in-slot, and the other guides’ picks appear in each slot’s <b>alternatives</b> with a blue tag (Budget, CC hit-cap, CC all-out, CC no-gold) so you can see exactly where they diverge.'],
     ['What is Artisan’s Tier and do I need the Rousing Seed Pod?', 'Crafted Grimstitch pieces are BoE and carry <b>Unique-Equipped: Artisan’s Tier (1)</b> — you can wear only one crafted piece at a time. The <b>Rousing Seed Pod</b> (item 274379, 10g, Revered with Guardians of Hyjal, sold by Rhylin Stonethorn at 70.6, 51.2 on Mount Hyjal) raises the limit to 2. ConquestCapped’s 5-piece hit-capped build uses two crafts (Gloves + Pants), so it assumes the Seed Pod; without it, wear crafted Pants + Darkmantle Grips. Try it in the <a href="#tier-set">set planner</a>.'],
     ['Where do Grimstitch gloves and legs come from?', 'The 16 Dec item update raised the Grimstitch pieces to <b>ilvl 70–72</b>, and the 16 Dec Tier 1 lists now wear the token versions of the Gloves (280875) and Pants (280872) — but <b>no boss dropping those two tokens is recorded on Wowhead yet</b>. Until one opens, the <b>BoE crafted versions</b> (Gloves 273929, Pants 273928, ilvl 60) are the obtainable stand-in and count toward the set. Patterns are sold by <b>Aisarra Nightmeadow</b> (71, 51.2) on Mount Hyjal and crafted at the <b>Sewing Machine</b> at the Hyjal camp. The Pants pattern needs Friendly with Guardians of Hyjal plus the “Friendly Advice” quest; the other patterns need more reputation and the matching Leatherworking specialization.'],
     ['Is Felstriker worth farming?', 'Only as a lottery ticket. It is a 1.62% drop on Wowhead (1.2% per ConquestCapped) from Warchief Rend Blackhand in Upper Blackrock Spire and MythicSim’s assumed main hand for Assassination and Subtlety (pre-raid and Tier 1). Teddys skips it: his all-out set loses only ≈30 DPS once Felstriker is removed (≈877–880 vs 897), and the Combat budget set sits at 851. In our Subtlety budget sims it is the single biggest upgrade: swapping Barman Shanker for Felstriker (with Distracting Dagger kept) moves the budget list from 1,079 to ≈1,144 DPS (+6.0%). Still a 1.62% drop — use Barman Shanker, Heartseeker or Alcor’s Sunrazor until it shows up.'],
-    ['Where do the Subtlety budget list and its numbers come from?', 'We took the gear choices of Teddys’ budget video (Shadowcraft 5pc, Devilsaur 2pc, badge gear, Mark of Fordring, a solo-farmable ring, Blackhand’s Breadth + Heart of Wyrmthalak, Bloodseeker) and gave the list Subtlety’s daggers: Barman Shanker + Distracting Dagger. We then ran MythicSim’s open-source engine (forever-engine commit <code>9ba158bdd</code> — the revision the 16 Dec BiS pages cite; re-run on 17 Dec, results identical to our earlier f12f3f66c runs) with the Skyborne (High Order) Hemorrhage reference profile: 12/8/31 talents, the standard pre-raid fight, no raid buffs beyond the reference setup, 10,000 iterations. The same profile reproduces the published Subtlety pre-raid BiS at 1,183.8 DPS (the 16 Dec Tier 1 comparison baseline is 1,183; its standalone pre-raid sim is 1,187), which is how we checked the setup. Result: the budget list sims <b>1,079 DPS</b> — 8.9% behind the 1,183 pre-raid BiS. Heartseeker + Distracting Dagger is the best budget combo (+1.6%, 1,096), Shanker + Skilled Fighting Blade −1.1%, Shanker + Bonescraper −0.5%. Every alternative in that list is its own one-item sim; note that swapping a single Shadowcraft piece for a Darkmantle or Dawn Armor piece loses DPS because it breaks the 5pc bonus — those upgrades only work as a full set swap.'],
+    ['Where do the Subtlety budget list and its numbers come from?', 'We took the gear choices of Teddys’ budget video (Shadowcraft 5pc, Devilsaur 2pc, badge gear, Mark of Fordring, a solo-farmable ring, Blackhand’s Breadth + Heart of Wyrmthalak, Bloodseeker) and gave the list Subtlety’s daggers: Barman Shanker + Distracting Dagger. We then ran MythicSim’s open-source engine (forever-engine commit <code>9ba158bdd</code> — the revision the 16 Dec BiS pages cite) with the Skyborne (High Order) Hemorrhage reference profile: 12/8/31 talents, the standard pre-raid fight, no raid buffs beyond the reference setup, 10,000 iterations. The same profile reproduces the published Subtlety pre-raid BiS at 1,183.8 DPS. Result: the budget list sims <b>1,079 DPS</b> — 8.9% behind the 1,183 pre-raid BiS. <b>Updated 22 December:</b> Teddys’ 16 Dec Death Mark guide and our own sims agree that Barman Shanker is a placeholder, not the finish line. Heartseeker / Persuader / Teebu’s + Distracting all sim 1,096 (+1.58%), Ironfoe + Distracting 1,100 (+1.95%), Felstriker + Distracting 1,144 (+6.02%); Sword of Zeal + Distracting 1,082 (+0.28%) and Dal’Rend’s pair 1,077 (−0.19%) are the zero-gold slow-weapon options. Every alternative in that list is its own one-item sim; swapping a single Shadowcraft piece for a Darkmantle or Dawn Armor piece loses DPS because it breaks the 5pc bonus — those upgrades only work as a full set swap (Shadowcraft Belt + Dawn Armor is +0.3% for ≈300g).'],
     ['What did Simonize’s rogue sheet change?', 'It is an independent wowsims.com/forever sheet at 124 buffs (Rogue Discord), so we added it as a cross-check — not as gospel. <b>Where it agrees:</b> its top armor setups match ours for all three specs, Subtlety off hand is Distracting Dagger, Heart of Wyrmthalak + Maelstrom are the top trinkets, and its ring/cloak/amulet/ranged ordering matches. <b>Where it differs:</b> it ranks Persuader just ahead of Felstriker for Subtlety main hand; our runs on the MythicSim engine keep Felstriker #1 on the pre-raid BiS set (Persuader −3.72% in our check; MythicSim’s 16 Dec list has Persuader at −2.99% and Teebu’s at −2.90%) but agree with Simonize on the <i>budget</i> set, where Heartseeker, Persuader and Teebu’s beat Barman Shanker by +1.6% and Ironfoe by +2.0% — those are now weapon combos. It also flagged trinkets we had not covered: Highborne Research Tablet (Alliance quest), Bolt’s Charged Eyeball (The Shaper’s Terrace), Seal of the Dawn (Undead only), Flamebreak Talisman and Molten Heart of the Mountain — now in the trinket cards and Trinket 2 alternatives. Our budget sims confirmed Bolt’s Eyeball (+0.45%) and Highborne Tablet (+0.37%) beat Blackhand’s Breadth. Finally, its Shadowcraft Belt + Dawn Armor budget variant sims +0.42% for us (sheet: +0.41%) — listed as a Waist alternative, but Dawn Armor costs ≈300g. Full tables are in <a href="#dps">DPS &amp; stats → Simonize’s rogue sheet</a>.'],
     ['Do I need AV Exalted, Darkmantle or Devilsaur?', '<b>Not with the budget path.</b> Don Julio’s Band needs Exalted with Stormpike Guard in Alterac Valley (Teddys calls it a 10–20 hour grind), the Darkmantle Tier 0.5 questline costs roughly 700–800g+, and the Devilsaur pair is about 50g on an Alliance PvP realm per Teddys. Budget uses badge gear (250 Tarnished Undermine Reals for cloak + ring + belt), a solo-farmable Blackstone Ring, Shadowcraft 5pc and the Devilsaur pair — no Darkmantle, no Dawn Armor, no AV.'],
     ['What are Tarnished Undermine Reals and Pix Xizzix?', 'Badges from WoW Forever content, spent at <b>Pix Xizzix</b> in Stranglethorn Vale. Howler’s Furs (cloak) and Cutthroat’s Signet (ring) cost 75 each, Assassin’s Waistguard (belt) 100, and the Adaptive Combat Assistant trinket 125.'],
@@ -1290,6 +1379,11 @@
       renderExplorer();
       var cb = $('.combo-bar [data-action="combo"].active');
       if (cb) cb.focus({ preventScroll: true });
+    } else if (act === 'moves-spec') {
+      state.movesSpec = t.getAttribute('data-spec');
+      renderMoves();
+      var mt = $('.mv-tabs [data-action="moves-spec"][data-spec="' + state.movesSpec + '"]');
+      if (mt) mt.focus({ preventScroll: true });
     } else if (act === 'open-goal') {
       state.spec = t.getAttribute('data-spec');
       state.goal = t.getAttribute('data-goal');
@@ -1370,7 +1464,7 @@
           if (a) a.classList.add('active');
         });
       }, { rootMargin: '-38% 0px -55% 0px', threshold: 0 });
-      ['gear', 'quickref', 'tier-set', 'raids', 'dps', 'extras', 'sources'].forEach(function (id) {
+      ['gear', 'moves', 'quickref', 'tier-set', 'raids', 'dps', 'extras', 'sources'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) spy.observe(el);
       });
@@ -1381,6 +1475,7 @@
   function init() {
     renderHero();
     renderExplorer();
+    renderMoves();
     renderTierSet();
     renderRaids();
     renderQuickref();
